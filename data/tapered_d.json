@@ -1,0 +1,107 @@
+{
+  "name": "Perforated cantilever D",
+  "description": "Tapered column clamped at the base and compressed at the top, with 46 circular holes of random position and size. A transverse force of one thousandth of the axial one starts the bending.",
+
+  "geometry": {
+    "points": {"A": [-8, 0], "B": [8, 0], "C": [3, 100], "D": [-3, 100]},
+    "curves": {
+      "base":  {"type": "segment", "from": "A", "to": "B"},
+      "right": {"type": "segment", "from": "B", "to": "C"},
+      "top":   {"type": "segment", "from": "C", "to": "D"},
+      "left":  {"type": "segment", "from": "D", "to": "A"}
+    },
+    "outline": ["base", "right", "top", "left"],
+    "holes": [
+      {"name": "hole 1", "type": "circle", "centre": [-2.6724033074024174, 26.268647099153267], "radius": 2.1976855126340187},
+      {"name": "hole 2", "type": "circle", "centre": [-2.2037885183701516, 48.11414575593487], "radius": 1.2454809793612374},
+      {"name": "hole 3", "type": "circle", "centre": [1.5708381157934213, 20.41908304720601], "radius": 0.8703072127382134},
+      {"name": "hole 4", "type": "circle", "centre": [0.2245066968580698, 9.211225089623653], "radius": 1.5459296405204626},
+      {"name": "hole 5", "type": "circle", "centre": [0.9233849145354052, 88.5450995873567], "radius": 1.6225882345592222},
+      {"name": "hole 6", "type": "circle", "centre": [2.6247681356349144, 23.316192958677956], "radius": 1.1209707583791924},
+      {"name": "hole 7", "type": "circle", "centre": [-3.2558989458091308, 19.901497295529587], "radius": 2.2085314463693257},
+      {"name": "hole 8", "type": "circle", "centre": [1.373686096222266, 60.455062844686616], "radius": 1.8823203901004613},
+      {"name": "hole 9", "type": "circle", "centre": [1.222013385651727, 84.6669323534554], "radius": 1.0105853052932892},
+      {"name": "hole 10", "type": "circle", "centre": [-1.069730657017164, 39.86590525169281], "radius": 1.1831827402909518},
+      {"name": "hole 11", "type": "circle", "centre": [-1.8621783479003735, 55.287167929236176], "radius": 2.0021198717678845},
+      {"name": "hole 12", "type": "circle", "centre": [0.2741037080927482, 44.53982217505332], "radius": 2.1964947337036387},
+      {"name": "hole 13", "type": "circle", "centre": [2.435327019197495, 52.170322453998764], "radius": 1.1622775723154306},
+      {"name": "hole 14", "type": "circle", "centre": [1.1596294539673906, 70.53773138530107], "radius": 2.354497133538528},
+      {"name": "hole 15", "type": "circle", "centre": [-1.2619798637477926, 35.941331329019235], "radius": 1.1246588035416258},
+      {"name": "hole 16", "type": "circle", "centre": [-4.2902033286281, 10.563364974504346], "radius": 2.2647430353982534},
+      {"name": "hole 17", "type": "circle", "centre": [1.8544042128976956, 79.36996094625945], "radius": 0.9811279240403569},
+      {"name": "hole 18", "type": "circle", "centre": [1.0496699490141035, 65.22234734505533], "radius": 1.1060042881358358},
+      {"name": "hole 19", "type": "circle", "centre": [2.342722667091074, 14.662110986523913], "radius": 1.8111275594872298},
+      {"name": "hole 20", "type": "circle", "centre": [0.3503779822001363, 29.927838992533754], "radius": 1.252724588579751},
+      {"name": "hole 21", "type": "circle", "centre": [1.2558664331162133, 34.38157329909433], "radius": 0.9062371496052464},
+      {"name": "hole 22", "type": "circle", "centre": [2.808726021310491, 55.65299762875947], "radius": 0.9045039218402717},
+      {"name": "hole 23", "type": "circle", "centre": [-2.6436013937711595, 32.337783162227964], "radius": 1.4891918794243701},
+      {"name": "hole 24", "type": "circle", "centre": [-0.35596214492809386, 75.11196310606636], "radius": 1.3973701442867335},
+      {"name": "hole 25", "type": "circle", "centre": [3.793901578233476, 30.267620039677556], "radius": 1.094507554363057},
+      {"name": "hole 26", "type": "circle", "centre": [-0.7467448421304144, 82.81436235179422], "radius": 0.8052427870618323},
+      {"name": "hole 27", "type": "circle", "centre": [-3.6290533128897655, 15.116355819764012], "radius": 1.0778899012958605},
+      {"name": "hole 28", "type": "circle", "centre": [5.6750525222404935, 7.144930427550056], "radius": 1.0596965180884284},
+      {"name": "hole 29", "type": "circle", "centre": [1.3010956180869195, 93.53922425697618], "radius": 1.006173881222018},
+      {"name": "hole 30", "type": "circle", "centre": [3.0358097591285027, 47.381768666447286], "radius": 0.9556170593107471},
+      {"name": "hole 31", "type": "circle", "centre": [-1.4222789048358124, 80.16357258808573], "radius": 0.8391995828052246},
+      {"name": "hole 32", "type": "circle", "centre": [4.762264502724834, 19.80756171591296], "radius": 1.1143300779153096},
+      {"name": "hole 33", "type": "circle", "centre": [3.0803557396825756, 38.43134756612287], "radius": 1.5517087510143397},
+      {"name": "hole 34", "type": "circle", "centre": [4.167441789114951, 34.112156584973164], "radius": 0.829673192200266},
+      {"name": "hole 35", "type": "circle", "centre": [2.1709299426990247, 82.0464164447833], "radius": 0.8736539896205502},
+      {"name": "hole 36", "type": "circle", "centre": [1.6292158883752714, 26.58859802340663], "radius": 1.2231467318294191},
+      {"name": "hole 37", "type": "circle", "centre": [-1.8035704926257967, 62.77389434571005], "radius": 1.0823868008331814},
+      {"name": "hole 38", "type": "circle", "centre": [-2.1738874057183564, 65.83745798327524], "radius": 1.0355236051773675},
+      {"name": "hole 39", "type": "circle", "centre": [-1.431224389695883, 91.15328882241855], "radius": 0.8203837124323746},
+      {"name": "hole 40", "type": "circle", "centre": [4.940240124337905, 11.938117685288066], "radius": 0.8577494563339993},
+      {"name": "hole 41", "type": "circle", "centre": [-0.4870524059075123, 16.872140733196918], "radius": 0.9050253674526978},
+      {"name": "hole 42", "type": "circle", "centre": [-3.588878392464213, 43.20076333998914], "radius": 1.0741567301251487},
+      {"name": "hole 43", "type": "circle", "centre": [-3.64945190854509, 51.031011478660325], "radius": 0.8216173136799763},
+      {"name": "hole 44", "type": "circle", "centre": [-4.0938236352774044, 38.53018826341122], "radius": 1.164445985705096},
+      {"name": "hole 45", "type": "circle", "centre": [-0.6511148319979156, 51.31642754279878], "radius": 0.9808726814182335},
+      {"name": "hole 46", "type": "circle", "centre": [-2.2468334052787178, 59.58162158332077], "radius": 0.8491876734456154}
+    ]
+  },
+
+  "material": {"E": 1, "nu": 0.3, "thickness": 1},
+
+  "constraints": [
+    {"on": "base", "fix": ["x", "y"]}
+  ],
+  "loads": [
+    {"on": "top", "force": [0, -1], "imperfection": [-0.001, 0]}
+  ],
+
+  "mesh": [
+    {"name": "cut grid h = 1", "type": "explicit", "file": "meshes/tapered_d_cut_1.json"},
+    {"name": "cut grid h = 0.5", "type": "explicit", "file": "meshes/tapered_d_cut_0.5.json"},
+    {"name": "cut grid h = 0.25", "type": "explicit", "file": "meshes/tapered_d_cut_0.25.json"},
+    {"name": "quadrilaterals h = 1", "type": "explicit", "file": "meshes/tapered_d_quads_1.json"},
+    {"name": "quadrilaterals h = 0.5", "type": "explicit", "file": "meshes/tapered_d_quads_0.5.json"},
+    {"name": "quadrilaterals h = 0.25", "type": "explicit", "file": "meshes/tapered_d_quads_0.25.json"}
+  ],
+  "default_mesh": "cut grid h = 1",
+
+  "analysis": {
+    "type": "nonlinear",
+    "max_load_factor": 0.04,
+    "first_increment": 0.1,
+    "max_steps": 800,
+    "step_growth": 1,
+    "stop": {"output": "v/H", "value": 0.3},
+    "modes": 3
+  },
+
+  "outputs": [
+    {"name": "v/H", "on": "top", "quantity": "displacement x", "scale": -0.01},
+    {"name": "w/H", "on": "top", "quantity": "displacement y", "scale": -0.01}
+  ],
+
+  "reference": [
+    {"name": "eight-node quadrilaterals", "critical_load_factor": 0.024475856},
+    {
+      "name": "Abaqus, CPS8",
+      "load_factor": [0.0094776, 0.01693, 0.021456, 0.022945, 0.023585, 0.023901, 0.024039, 0.024125, 0.024188, 0.024241, 0.02429, 0.024337, 0.024384, 0.024433, 0.024485, 0.024539, 0.024596, 0.024656, 0.024719, 0.024786, 0.024857, 0.024932, 0.02501, 0.025092, 0.025177, 0.025267],
+      "v/H": [0.0009147331, 0.002506621, 0.00647654, 0.0128195, 0.02249503, 0.03688598, 0.05127396, 0.06563593, 0.07996103, 0.09424034, 0.1084656, 0.122629, 0.1367227, 0.1507394, 0.1646717, 0.1785124, 0.1922545, 0.205891, 0.2194151, 0.2328203, 0.2461, 0.259248, 0.2722581, 0.2851243, 0.2978409, 0.3104023],
+      "w/H": [0.001797386, 0.003228546, 0.004123761, 0.00449392, 0.004860016, 0.005544605, 0.006510989, 0.00778208, 0.009362183, 0.01125184, 0.01345012, 0.01595535, 0.01876535, 0.0218776, 0.02528924, 0.02899716, 0.032998, 0.03728812, 0.0418637, 0.04672065, 0.05185466, 0.05726123, 0.06293562, 0.06887288, 0.07506786, 0.08151519]
+    }
+  ]
+}

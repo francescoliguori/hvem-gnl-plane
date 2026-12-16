@@ -1,0 +1,55 @@
+{
+  "name": "Cook's membrane",
+  "description": "Tapered panel clamped on the left and loaded by a vertical force, uniformly distributed on the right side.",
+
+  "geometry": {
+    "points": {
+      "A": [0, 0],
+      "B": [48, 44],
+      "C": [48, 60],
+      "D": [0, 44]
+    },
+    "curves": {
+      "bottom": {"type": "segment", "from": "A", "to": "B"},
+      "right":  {"type": "segment", "from": "B", "to": "C"},
+      "top":    {"type": "segment", "from": "C", "to": "D"},
+      "left":   {"type": "segment", "from": "D", "to": "A"}
+    },
+    "outline": ["bottom", "right", "top", "left"]
+  },
+
+  "material": {"E": 1, "nu": 0.3333333333333333, "thickness": 1},
+
+  "constraints": [
+    {"on": "left", "fix": ["x", "y"]}
+  ],
+  "loads": [
+    {"on": "right", "force": [0, 0.5]}
+  ],
+
+  "mesh": [
+    {"name": "quadrilaterals 2x2", "type": "structured", "divisions": [2, 2]},
+    {"name": "quadrilaterals 4x4", "type": "structured", "divisions": [4, 4]},
+    {"name": "quadrilaterals 8x8", "type": "structured", "divisions": [8, 8]},
+    {"name": "quadrilaterals 16x16", "type": "structured", "divisions": [16, 16]},
+    {"name": "dual m1", "type": "explicit", "file": "meshes/cook_m1.json"},
+    {"name": "dual m2", "type": "explicit", "file": "meshes/cook_m2.json"},
+    {"name": "dual m3", "type": "explicit", "file": "meshes/cook_m3.json"},
+    {"name": "dual m4", "type": "explicit", "file": "meshes/cook_m4.json"},
+    {"name": "dual m5", "type": "explicit", "file": "meshes/cook_m5.json"}
+  ],
+  "default_mesh": "dual m3",
+
+  "analysis": {
+    "type": "nonlinear",
+    "max_load_factor": 1,
+    "first_increment": 0.02,
+    "max_steps": 400,
+    "load_levels": [1]
+  },
+
+  "outputs": [
+    {"name": "v_C", "at": "C", "quantity": "displacement y"},
+    {"name": "u_C", "at": "C", "quantity": "displacement x"}
+  ]
+}

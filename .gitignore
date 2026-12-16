@@ -1,0 +1,4 @@
+Manifest*.toml
+results/
+packaging/build/
+desktop.ini

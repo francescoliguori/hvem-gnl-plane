@@ -1,0 +1,126 @@
+script;family;grid;strain;first value;second value
+convergence_cook;duals;m2;biot;9.207842;-2.043254475
+convergence_cook;duals;m2;edge;9.027635;-1.755714217
+convergence_cook;duals;m2;green-lagrange;9.13621;-0.5741341763
+convergence_cook;duals;m3;biot;9.327584;-0.7693906726
+convergence_cook;duals;m3;edge;9.127537;-0.6685191056
+convergence_cook;duals;m3;green-lagrange;9.156223;-0.3563403808
+convergence_cook;duals;m4;biot;9.360544;-0.4187488683
+convergence_cook;duals;m4;edge;9.148738;-0.4377967621
+convergence_cook;duals;m4;green-lagrange;9.165539;-0.2549579294
+convergence_cook;duals;m5;biot;9.382775;-0.1822465033
+convergence_cook;duals;m5;edge;9.169566;-0.2111336345
+convergence_cook;duals;m5;green-lagrange;9.176886;-0.1314728848
+convergence_cook;duals;m1;biot;9.33927;-0.6450702805
+convergence_cook;duals;m1;edge;9.103341;-0.9318348842
+convergence_cook;duals;m1;green-lagrange;9.195354;0.06950726888
+convergence_cook;duals;32x32;biot;9.395336;-0.04861750745
+convergence_cook;duals;32x32;edge;9.18207;-0.07505740308
+convergence_cook;duals;32x32;green-lagrange;9.184836;-0.04495608701
+convergence_cook;quadrilaterals;2x2;biot;8.528894;-9.266177768
+convergence_cook;quadrilaterals;2x2;edge;8.386945;-8.728097511
+convergence_cook;quadrilaterals;2x2;green-lagrange;8.581706;-6.608588321
+convergence_cook;quadrilaterals;4x4;biot;9.040609;-3.822346734
+convergence_cook;quadrilaterals;4x4;edge;8.830407;-3.90207082
+convergence_cook;quadrilaterals;4x4;green-lagrange;8.891321;-3.239167145
+convergence_cook;quadrilaterals;8x8;biot;9.267997;-1.403301267
+convergence_cook;quadrilaterals;8x8;edge;9.052211;-1.488263044
+convergence_cook;quadrilaterals;8x8;green-lagrange;9.073022;-1.261784921
+convergence_cook;quadrilaterals;16x16;biot;9.352021;-0.5094199878
+convergence_cook;quadrilaterals;16x16;edge;9.136349;-0.5726214927
+convergence_cook;quadrilaterals;16x16;green-lagrange;9.144437;-0.4846028939
+convergence_cook;quadrilaterals;32x32;biot;9.383641;-0.1730336452
+convergence_cook;quadrilaterals;32x32;edge;9.168912;-0.2182508654
+convergence_cook;quadrilaterals;32x32;green-lagrange;9.172588;-0.1782463687
+convergence_axial_load;quadrilaterals;10x1;green-lagrange;0.00236893141;0.02446075009
+convergence_axial_load;quadrilaterals;20x2;green-lagrange;0.0009121063716;0.005929681251
+convergence_axial_load;quadrilaterals;40x4;green-lagrange;0.0002355469943;0.001541458294
+convergence_axial_load;quadrilaterals;80x8;green-lagrange;5.780800325e-05;0.0003887492296
+convergence_axial_load;quadrilaterals;160x16;green-lagrange;1.354950549e-05;9.334825671e-05
+convergence_axial_load;quadrilaterals;10x1;biot;0.001633903093;0.046541758
+convergence_axial_load;quadrilaterals;20x2;biot;0.001099415773;0.01032027627
+convergence_axial_load;quadrilaterals;40x4;biot;0.000299700266;0.00259105576
+convergence_axial_load;quadrilaterals;80x8;biot;7.436892628e-05;0.0006475278768
+convergence_axial_load;quadrilaterals;160x16;biot;1.75276889e-05;0.0001550233988
+convergence_axial_load;duals;16x1;green-lagrange;0.01356332109;0.02020140398
+convergence_axial_load;duals;32x2;green-lagrange;0.001139394011;0.001464581863
+convergence_axial_load;duals;64x4;green-lagrange;0.0003970707073;0.0003855223494
+convergence_axial_load;duals;128x8;green-lagrange;0.0001103576703;9.421501194e-05
+convergence_axial_load;duals;256x16;green-lagrange;2.781375708e-05;1.860300761e-05
+convergence_axial_load;duals;16x1;biot;0.01372860672;0.03540857642
+convergence_axial_load;duals;32x2;biot;0.001396555893;0.004376259606
+convergence_axial_load;duals;64x4;biot;0.0004441381501;0.001034903786
+convergence_axial_load;duals;128x8;biot;0.0001181264957;0.0002525078497
+convergence_axial_load;duals;256x16;biot;2.953863539e-05;5.199362087e-05
+convergence_transverse_load;quadrilaterals;10x1;green-lagrange;0.005427093104;0.008671660265
+convergence_transverse_load;quadrilaterals;20x2;green-lagrange;0.001195814537;0.001686007011
+convergence_transverse_load;quadrilaterals;40x4;green-lagrange;0.0003195358295;0.0004566020502
+convergence_transverse_load;quadrilaterals;80x8;green-lagrange;8.253229797e-05;0.0001201889515
+convergence_transverse_load;quadrilaterals;160x16;green-lagrange;2.008728099e-05;2.957465509e-05
+convergence_transverse_load;quadrilaterals;10x1;biot;0.0106208783;0.01738529194
+convergence_transverse_load;quadrilaterals;20x2;biot;0.001973000376;0.002955446795
+convergence_transverse_load;quadrilaterals;40x4;biot;0.0004883485148;0.0007195614161
+convergence_transverse_load;quadrilaterals;80x8;biot;0.0001234479711;0.0001833725817
+convergence_transverse_load;quadrilaterals;160x16;biot;2.978978477e-05;4.452060426e-05
+convergence_transverse_load;duals;16x1;green-lagrange;0.007821640718;0.04497056787
+convergence_transverse_load;duals;32x2;green-lagrange;0.001244010523;0.004669384284
+convergence_transverse_load;duals;64x4;green-lagrange;0.0003012037255;0.001307502066
+convergence_transverse_load;duals;128x8;green-lagrange;7.003440017e-05;0.0002962206383
+convergence_transverse_load;duals;256x16;green-lagrange;1.423061945e-05;7.549837293e-05
+convergence_transverse_load;duals;16x1;biot;0.01027609431;0.04183276708
+convergence_transverse_load;duals;32x2;biot;0.001659418064;0.004088909018
+convergence_transverse_load;duals;64x4;biot;0.0004203611335;0.001111700501
+convergence_transverse_load;duals;128x8;biot;8.858660881e-05;0.0002666533013
+convergence_transverse_load;duals;256x16;biot;1.89852791e-05;6.771408934e-05
+convergence_roll_up;quadrilaterals;10x1;green-lagrange;0.04812932527;0.05074879681
+convergence_roll_up;quadrilaterals;20x2;green-lagrange;0.006149741309;0.007899248359
+convergence_roll_up;quadrilaterals;40x4;green-lagrange;0.001156512413;0.00157865094
+convergence_roll_up;quadrilaterals;80x8;green-lagrange;0.000275328659;0.000381164099
+convergence_roll_up;quadrilaterals;160x16;green-lagrange;6.544706025e-05;9.124528574e-05
+convergence_roll_up;quadrilaterals;10x1;biot;0.08129237044;0.08739652135
+convergence_roll_up;quadrilaterals;20x2;biot;0.01201091483;0.01561732063
+convergence_roll_up;quadrilaterals;40x4;biot;0.002242065294;0.003178358711
+convergence_roll_up;quadrilaterals;80x8;biot;0.000528408038;0.0007608321889
+convergence_roll_up;quadrilaterals;160x16;biot;0.0001253412508;0.0001811080293
+convergence_roll_up;duals;16x1;green-lagrange;0.09247140748;0.02663011548
+convergence_roll_up;duals;32x2;green-lagrange;0.02390877102;0.01276289066
+convergence_roll_up;duals;64x4;green-lagrange;0.007998870338;0.006030967213
+convergence_roll_up;duals;128x8;green-lagrange;0.002274039851;0.001921977543
+convergence_roll_up;duals;256x16;green-lagrange;0.0005810562764;0.0004814155707
+convergence_roll_up;duals;16x1;biot;0.1745208773;0.1599187463
+convergence_roll_up;duals;32x2;biot;0.03786003406;0.03181090877
+convergence_roll_up;duals;64x4;biot;0.0113067338;0.01096191076
+convergence_roll_up;duals;128x8;biot;0.003080855448;0.003117493267
+convergence_roll_up;duals;256x16;biot;0.0007744230737;0.0007690445564
+convergence_critical_loads;quadrilaterals;20x2;green-lagrange;0.001236691668;0.05851970353
+convergence_critical_loads;quadrilaterals;40x4;green-lagrange;0.0003207114462;0.01464549969
+convergence_critical_loads;quadrilaterals;80x8;green-lagrange;8.164155553e-05;0.003699553079
+convergence_critical_loads;quadrilaterals;160x16;green-lagrange;2.06774709e-05;0.0009374017807
+convergence_critical_loads;quadrilaterals;20x2;biot;0.001237425042;0.06019362946
+convergence_critical_loads;quadrilaterals;40x4;biot;0.0003209356417;0.01505171801
+convergence_critical_loads;quadrilaterals;80x8;biot;8.172997063e-05;0.003801873367
+convergence_critical_loads;quadrilaterals;160x16;biot;2.072844479e-05;0.0009634400601
+convergence_critical_loads;distorted quadrilaterals;20x2;green-lagrange;0.02914318198;0.1064613502
+convergence_critical_loads;distorted quadrilaterals;40x4;green-lagrange;0.01462456971;0.02795313142
+convergence_critical_loads;distorted quadrilaterals;80x8;green-lagrange;0.005133736115;0.009225299404
+convergence_critical_loads;distorted quadrilaterals;160x16;green-lagrange;0.001400216666;0.002429536433
+convergence_critical_loads;distorted quadrilaterals;20x2;biot;0.02915904863;0.1089648638
+convergence_critical_loads;distorted quadrilaterals;40x4;biot;0.01463073274;0.02862983118
+convergence_critical_loads;distorted quadrilaterals;80x8;biot;0.005135615452;0.009411070714
+convergence_critical_loads;distorted quadrilaterals;160x16;biot;0.00140074295;0.002478998514
+convergence_critical_loads;duals, j = 0;32x2;green-lagrange;0.01635633855;0.01855921048
+convergence_critical_loads;duals, j = 0;64x4;green-lagrange;0.003438518544;0.004091363377
+convergence_critical_loads;duals, j = 0;128x8;green-lagrange;0.0007795021754;0.0009594714213
+convergence_critical_loads;duals, j = 0;256x16;green-lagrange;0.0001847737565;0.0002310971684
+convergence_critical_loads;duals, j = 0;32x2;biot;0.0164256045;0.02164856153
+convergence_critical_loads;duals, j = 0;64x4;biot;0.00345760849;0.004983392288
+convergence_critical_loads;duals, j = 0;128x8;biot;0.0007845383565;0.001199115136
+convergence_critical_loads;duals, j = 0;256x16;biot;0.0001860950207;0.0002931179152
+convergence_critical_loads;duals, j = 0.25;32x2;green-lagrange;0.01063900007;0.01524043901
+convergence_critical_loads;duals, j = 0.25;64x4;green-lagrange;0.002823295042;0.003926374153
+convergence_critical_loads;duals, j = 0.25;128x8;green-lagrange;0.0006771578513;0.001012939546
+convergence_critical_loads;duals, j = 0.25;256x16;green-lagrange;0.0001632094544;0.0002432123968
+convergence_critical_loads;duals, j = 0.25;32x2;biot;0.01068342212;0.01738954074
+convergence_critical_loads;duals, j = 0.25;64x4;biot;0.002834234545;0.00445853876
+convergence_critical_loads;duals, j = 0.25;128x8;biot;0.0006799417605;0.001148246719
+convergence_critical_loads;duals, j = 0.25;256x16;biot;0.0001639160426;0.000277196475

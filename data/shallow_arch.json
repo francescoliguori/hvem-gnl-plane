@@ -1,0 +1,60 @@
+{
+  "name": "Shallow arch",
+  "description": "Circular arch hinged at the centres of its end sections, with a force at the crown: snap-through with two limit points.",
+  "units": "kN, mm",
+
+  "geometry": {
+    "points": {
+      "centre":      [0, 0],
+      "left in":     [-1265.2472215921978, 10465.79731641375],
+      "right in":    [1265.2472215921978, 10465.79731641375],
+      "right out":   [1274.7527784078022, 10544.424820441445],
+      "left out":    [-1274.7527784078022, 10544.424820441445],
+      "left hinge":  [-1270.0, 10505.111068427597],
+      "right hinge": [1270.0, 10505.111068427597],
+      "crown":       [0, 10621.2]
+    },
+    "curves": {
+      "inner arc": {"type": "arc", "from": "left in", "to": "right in", "centre": "centre", "clockwise": true},
+      "right end": {"type": "segment", "from": "right in", "to": "right out"},
+      "outer arc": {"type": "arc", "from": "right out", "to": "left out", "centre": "centre"},
+      "left end":  {"type": "segment", "from": "left out", "to": "left in"}
+    },
+    "outline": ["inner arc", "right end", "outer arc", "left end"]
+  },
+
+  "material": {"E": 68.948, "nu": 0, "thickness": 25.4},
+
+  "constraints": [
+    {"at": "left hinge", "fix": ["x", "y"]},
+    {"at": "right hinge", "fix": ["x", "y"]}
+  ],
+  "loads": [
+    {"at": "crown", "force": [0, -1]}
+  ],
+
+  "mesh": [
+    {"name": "quadrilaterals 20x2", "type": "structured", "divisions": [20, 2]},
+    {"name": "quadrilaterals 40x4", "type": "structured", "divisions": [40, 4]},
+    {"name": "quadrilaterals 138x4", "type": "structured", "divisions": [138, 4]},
+    {"name": "dual m1", "type": "explicit", "file": "meshes/arch_m1.json"},
+    {"name": "dual m2", "type": "explicit", "file": "meshes/arch_m2.json"},
+    {"name": "dual m3", "type": "explicit", "file": "meshes/arch_m3.json"}
+  ],
+  "default_mesh": "dual m2",
+
+  "analysis": {
+    "type": "nonlinear",
+    "max_load_factor": 36,
+    "first_increment": 0.01,
+    "max_steps": 1500,
+    "step_growth": 1,
+    "stop": {"output": "crown deflection", "value": 200}
+  },
+
+  "layout": "stacked",
+
+  "outputs": [
+    {"name": "crown deflection", "at": "crown", "quantity": "displacement y", "scale": -1}
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "name": "Perforated cantilever C",
+  "description": "Tapered column clamped at the base and compressed at the top, with thirty equal holes on a triangular lattice. A transverse force of one thousandth of the axial one starts the bending.",
+
+  "geometry": {
+    "points": {"A": [-8, 0], "B": [8, 0], "C": [3, 100], "D": [-3, 100]},
+    "curves": {
+      "base":  {"type": "segment", "from": "A", "to": "B"},
+      "right": {"type": "segment", "from": "B", "to": "C"},
+      "top":   {"type": "segment", "from": "C", "to": "D"},
+      "left":  {"type": "segment", "from": "D", "to": "A"}
+    },
+    "outline": ["base", "right", "top", "left"],
+    "holes": [
+      {"name": "hole 1", "type": "circle", "centre": [-3.4000000000000004, 8.0], "radius": 1.6},
+      {"name": "hole 2", "type": "circle", "centre": [1.1999999999999993, 8.0], "radius": 1.6},
+      {"name": "hole 3", "type": "circle", "centre": [-1.1000000000000005, 11.983716857408417], "radius": 1.6},
+      {"name": "hole 4", "type": "circle", "centre": [3.499999999999999, 11.983716857408417], "radius": 1.6},
+      {"name": "hole 5", "type": "circle", "centre": [-3.4000000000000004, 15.967433714816835], "radius": 1.6},
+      {"name": "hole 6", "type": "circle", "centre": [1.1999999999999993, 15.967433714816835], "radius": 1.6},
+      {"name": "hole 7", "type": "circle", "centre": [-1.1000000000000005, 19.951150572225252], "radius": 1.6},
+      {"name": "hole 8", "type": "circle", "centre": [3.499999999999999, 19.951150572225252], "radius": 1.6},
+      {"name": "hole 9", "type": "circle", "centre": [-3.4000000000000004, 23.93486742963367], "radius": 1.6},
+      {"name": "hole 10", "type": "circle", "centre": [1.1999999999999993, 23.93486742963367], "radius": 1.6},
+      {"name": "hole 11", "type": "circle", "centre": [-1.1000000000000005, 27.918584287042087], "radius": 1.6},
+      {"name": "hole 12", "type": "circle", "centre": [3.499999999999999, 27.918584287042087], "radius": 1.6},
+      {"name": "hole 13", "type": "circle", "centre": [-3.4000000000000004, 31.902301144450504], "radius": 1.6},
+      {"name": "hole 14", "type": "circle", "centre": [1.1999999999999993, 31.902301144450504], "radius": 1.6},
+      {"name": "hole 15", "type": "circle", "centre": [-1.1000000000000005, 35.88601800185892], "radius": 1.6},
+      {"name": "hole 16", "type": "circle", "centre": [3.499999999999999, 35.88601800185892], "radius": 1.6},
+      {"name": "hole 17", "type": "circle", "centre": [-3.4000000000000004, 39.86973485926734], "radius": 1.6},
+      {"name": "hole 18", "type": "circle", "centre": [1.1999999999999993, 39.86973485926734], "radius": 1.6},
+      {"name": "hole 19", "type": "circle", "centre": [-1.1000000000000005, 43.85345171667576], "radius": 1.6},
+      {"name": "hole 20", "type": "circle", "centre": [1.1999999999999993, 47.837168574084174], "radius": 1.6},
+      {"name": "hole 21", "type": "circle", "centre": [-1.1000000000000005, 51.82088543149259], "radius": 1.6},
+      {"name": "hole 22", "type": "circle", "centre": [1.1999999999999993, 55.80460228890101], "radius": 1.6},
+      {"name": "hole 23", "type": "circle", "centre": [-1.1000000000000005, 59.788319146309426], "radius": 1.6},
+      {"name": "hole 24", "type": "circle", "centre": [1.1999999999999993, 63.772036003717844], "radius": 1.6},
+      {"name": "hole 25", "type": "circle", "centre": [-1.1000000000000005, 67.75575286112627], "radius": 1.6},
+      {"name": "hole 26", "type": "circle", "centre": [1.1999999999999993, 71.73946971853468], "radius": 1.6},
+      {"name": "hole 27", "type": "circle", "centre": [-1.1000000000000005, 75.72318657594309], "radius": 1.6},
+      {"name": "hole 28", "type": "circle", "centre": [1.1999999999999993, 79.70690343335151], "radius": 1.6},
+      {"name": "hole 29", "type": "circle", "centre": [-1.1000000000000005, 83.69062029075994], "radius": 1.6},
+      {"name": "hole 30", "type": "circle", "centre": [1.1999999999999993, 87.67433714816835], "radius": 1.6}
+    ]
+  },
+
+  "material": {"E": 1, "nu": 0.3, "thickness": 1},
+
+  "constraints": [
+    {"on": "base", "fix": ["x", "y"]}
+  ],
+  "loads": [
+    {"on": "top", "force": [0, -1], "imperfection": [-0.001, 0]}
+  ],
+
+  "mesh": [
+    {"name": "cut grid h = 1", "type": "explicit", "file": "meshes/tapered_c_cut_1.json"},
+    {"name": "cut grid h = 0.5", "type": "explicit", "file": "meshes/tapered_c_cut_0.5.json"},
+    {"name": "cut grid h = 0.25", "type": "explicit", "file": "meshes/tapered_c_cut_0.25.json"},
+    {"name": "quadrilaterals h = 1", "type": "explicit", "file": "meshes/tapered_c_quads_1.json"},
+    {"name": "quadrilaterals h = 0.5", "type": "explicit", "file": "meshes/tapered_c_quads_0.5.json"},
+    {"name": "quadrilaterals h = 0.25", "type": "explicit", "file": "meshes/tapered_c_quads_0.25.json"}
+  ],
+  "default_mesh": "cut grid h = 1",
+
+  "analysis": {
+    "type": "nonlinear",
+    "max_load_factor": 0.04,
+    "first_increment": 0.1,
+    "max_steps": 800,
+    "step_growth": 1,
+    "stop": {"output": "v/H", "value": 0.3},
+    "modes": 3
+  },
+
+  "outputs": [
+    {"name": "v/H", "on": "top", "quantity": "displacement x", "scale": -0.01},
+    {"name": "w/H", "on": "top", "quantity": "displacement y", "scale": -0.01}
+  ],
+
+  "reference": [
+    {"name": "eight-node quadrilaterals", "critical_load_factor": 0.027003971},
+    {
+      "name": "Abaqus, CPS8",
+      "load_factor": [0.0099045, 0.019255, 0.026041, 0.02637, 0.026571, 0.026701, 0.026771, 0.026821, 0.026863, 0.026901, 0.02694, 0.026979, 0.02702, 0.027064, 0.027111, 0.02716, 0.027213, 0.027269, 0.027328, 0.027391, 0.027457, 0.027528, 0.027601, 0.027679, 0.02776, 0.027845, 0.027933, 0.028025, 0.028121],
+      "v/H": [0.0002948073, 0.001025805, 0.009298811, 0.01474627, 0.02292461, 0.03503857, 0.04714118, 0.05922611, 0.07128812, 0.0833222, 0.09532347, 0.1072871, 0.1192084, 0.1310826, 0.142905, 0.1546711, 0.1663762, 0.1780158, 0.1895855, 0.2010809, 0.2124976, 0.2238314, 0.2350781, 0.2462335, 0.2572936, 0.2682544, 0.279112, 0.2898627, 0.3005027],
+      "w/H": [0.001773203, 0.003460826, 0.004750762, 0.004905699, 0.005170865, 0.005723297, 0.006491393, 0.007481945, 0.008696635, 0.0101357, 0.01179877, 0.01368514, 0.01579388, 0.01812385, 0.02067379, 0.02344228, 0.02642775, 0.02962851, 0.03304276, 0.03666856, 0.04050385, 0.04454646, 0.04879412, 0.05324443, 0.05789487, 0.06274285, 0.06778566, 0.07302047, 0.07844439]
+    }
+  ]
+}

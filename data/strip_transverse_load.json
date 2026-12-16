@@ -1,0 +1,64 @@
+{
+  "name": "Cantilever strip, transverse load P2",
+  "description": "Strip under a vertical dead load at the free end. The load factor is P2 L² / EI.",
+"units": "consistent, with EI = 125000",
+
+"geometry": {
+  "points": {
+    "A": [0, -2.5],
+    "B": [100, -2.5],
+    "C": [100, 2.5],
+    "D": [0, 2.5]
+  },
+  "curves": {
+    "bottom": {"type": "segment", "from": "A", "to": "B"},
+    "tip":    {"type": "segment", "from": "B", "to": "C"},
+    "top":    {"type": "segment", "from": "C", "to": "D"},
+    "clamp":  {"type": "segment", "from": "D", "to": "A"}
+  },
+  "outline": ["bottom", "tip", "top", "clamp"]
+},
+
+"material": {"E": 12000, "nu": 0, "thickness": 1},
+
+"constraints": [
+  {"on": "clamp", "fix": ["x", "y"]}
+],
+  "loads": [
+    {"on": "tip", "force": [0, -12.5]}
+  ],
+
+  "mesh": [
+    {"name": "quadrilaterals 8x2", "type": "structured", "divisions": [8, 2]},
+    {"name": "quadrilaterals 16x2", "type": "structured", "divisions": [16, 2]},
+    {"name": "quadrilaterals 40x2", "type": "structured", "divisions": [40, 2]},
+    {"name": "dual m1", "type": "explicit", "file": "meshes/strip_m1.json"},
+    {"name": "dual m2", "type": "explicit", "file": "meshes/strip_m2.json"},
+    {"name": "dual m3", "type": "explicit", "file": "meshes/strip_m3.json"},
+    {"name": "dual m4", "type": "explicit", "file": "meshes/strip_m4.json"}
+  ],
+  "default_mesh": "quadrilaterals 40x2",
+
+  "analysis": {
+    "type": "nonlinear",
+    "max_load_factor": 10,
+    "first_increment": 0.01,
+    "max_steps": 400,
+    "max_displacement_increment": 4,
+    "load_levels": [10]
+  },
+
+  "outputs": [
+    {"name": "w/L", "on": "tip", "quantity": "displacement y", "scale": -0.01},
+    {"name": "-u/L", "on": "tip", "quantity": "displacement x", "scale": -0.01}
+  ],
+
+  "reference": [
+    {
+      "name": "inextensible elastica",
+      "load_factor": [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0, 3.25, 3.5, 3.75, 4.0, 4.25, 4.5, 4.75, 5.0, 5.25, 5.5, 5.75, 6.0, 6.25, 6.5, 6.75, 7.0, 7.25, 7.5, 7.75, 8.0, 8.25, 8.5, 8.75, 9.0, 9.25, 9.5, 9.75, 10.0],
+      "w/L": [0.0, 0.08274591, 0.1621436, 0.2356152, 0.3017208, 0.3600667, 0.4109782, 0.4551611, 0.4934575, 0.5267031, 0.5556595, 0.5809888, 0.6032534, 0.6229239, 0.6403917, 0.6559818, 0.6699642, 0.6825634, 0.693967, 0.7043322, 0.7137915, 0.7224567, 0.7304229, 0.7377712, 0.7445711, 0.7508825, 0.756757, 0.7622395, 0.7673691, 0.7721799, 0.776702, 0.7809617, 0.7849824, 0.7887847, 0.792387, 0.7958057, 0.7990555, 0.8021495, 0.8050995, 0.8079161, 0.810609],
+      "-u/L": [0.0, 0.004117818, 0.01591896, 0.03396631, 0.05643323, 0.08156616, 0.1079415, 0.1345282, 0.1606417, 0.1858627, 0.2099585, 0.2328206, 0.2544202, 0.2747771, 0.2939394, 0.3119707, 0.3289412, 0.3449231, 0.3599872, 0.374201, 0.3876284, 0.4003283, 0.4123556, 0.4237604, 0.4345888, 0.4448829, 0.4546811, 0.4640185, 0.4729274, 0.481437, 0.4895742, 0.4973636, 0.5048277, 0.5119872, 0.5188611, 0.5254668, 0.5318205, 0.5379371, 0.5438301, 0.5495124, 0.5549956]
+    }
+  ]
+}

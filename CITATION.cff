@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the article."
+type: software
+title: "PlaneHVEM: geometrically nonlinear hybrid virtual elements for plane problems"
+authors:
+  - family-names: Liguori
+    given-names: Francesco S.
+    affiliation: "DIMES, University of Calabria, Rende (CS), Italy"
+  - family-names: Madeo
+    given-names: Antonio
+    affiliation: "DIMES, University of Calabria, Rende (CS), Italy"
+license: MIT
+version: "0.1.0"
+repository-code: "https://github.com/francescoliguori/hvem-gnl-plane"
+keywords:
+  - hybrid virtual element method
+  - geometric nonlinearity
+  - Green-Lagrange strain
+  - polygonal meshes
+preferred-citation:
+  type: article
+  title: "A boundary-based Green-Lagrange strain measure for geometrically nonlinear hybrid virtual elements on polygonal meshes"
+  authors:
+    - family-names: Liguori
+      given-names: Francesco S.
+    - family-names: Madeo
+      given-names: Antonio

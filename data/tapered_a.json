@@ -1,0 +1,71 @@
+{
+  "name": "Perforated cantilever A",
+  "description": "Tapered column clamped at the base and compressed at the top, with ten circular holes on the axis. A transverse force of one thousandth of the axial one starts the bending.",
+
+  "geometry": {
+    "points": {"A": [-8, 0], "B": [8, 0], "C": [3, 100], "D": [-3, 100]},
+    "curves": {
+      "base":  {"type": "segment", "from": "A", "to": "B"},
+      "right": {"type": "segment", "from": "B", "to": "C"},
+      "top":   {"type": "segment", "from": "C", "to": "D"},
+      "left":  {"type": "segment", "from": "D", "to": "A"}
+    },
+    "outline": ["base", "right", "top", "left"],
+    "holes": [
+      {"name": "hole 1", "type": "circle", "centre": [0.0, 10.0], "radius": 4.5},
+      {"name": "hole 2", "type": "circle", "centre": [0.0, 19.11111111111111], "radius": 4.226666666666667},
+      {"name": "hole 3", "type": "circle", "centre": [0.0, 28.22222222222222], "radius": 3.953333333333333},
+      {"name": "hole 4", "type": "circle", "centre": [0.0, 37.33333333333333], "radius": 3.68},
+      {"name": "hole 5", "type": "circle", "centre": [0.0, 46.44444444444444], "radius": 3.4066666666666663},
+      {"name": "hole 6", "type": "circle", "centre": [0.0, 55.55555555555556], "radius": 3.1333333333333333},
+      {"name": "hole 7", "type": "circle", "centre": [0.0, 64.66666666666666], "radius": 2.8600000000000003},
+      {"name": "hole 8", "type": "circle", "centre": [0.0, 73.77777777777777], "radius": 2.586666666666667},
+      {"name": "hole 9", "type": "circle", "centre": [0.0, 82.88888888888889], "radius": 2.313333333333333},
+      {"name": "hole 10", "type": "circle", "centre": [0.0, 92.0], "radius": 2.04}
+    ]
+  },
+
+  "material": {"E": 1, "nu": 0.3, "thickness": 1},
+
+  "constraints": [
+    {"on": "base", "fix": ["x", "y"]}
+  ],
+  "loads": [
+    {"on": "top", "force": [0, -1], "imperfection": [-0.001, 0]}
+  ],
+
+  "mesh": [
+    {"name": "cut grid h = 1", "type": "explicit", "file": "meshes/tapered_a_cut_1.json"},
+    {"name": "cut grid h = 0.5", "type": "explicit", "file": "meshes/tapered_a_cut_0.5.json"},
+    {"name": "cut grid h = 0.25", "type": "explicit", "file": "meshes/tapered_a_cut_0.25.json"},
+    {"name": "quadrilaterals h = 1", "type": "explicit", "file": "meshes/tapered_a_quads_1.json"},
+    {"name": "quadrilaterals h = 0.5", "type": "explicit", "file": "meshes/tapered_a_quads_0.5.json"},
+    {"name": "quadrilaterals h = 0.25", "type": "explicit", "file": "meshes/tapered_a_quads_0.25.json"}
+  ],
+  "default_mesh": "cut grid h = 1",
+
+  "analysis": {
+    "type": "nonlinear",
+    "max_load_factor": 0.04,
+    "first_increment": 0.1,
+    "max_steps": 800,
+    "step_growth": 1,
+    "stop": {"output": "v/H", "value": 0.3},
+    "modes": 3
+  },
+
+  "outputs": [
+    {"name": "v/H", "on": "top", "quantity": "displacement x", "scale": -0.01},
+    {"name": "w/H", "on": "top", "quantity": "displacement y", "scale": -0.01}
+  ],
+
+  "reference": [
+    {"name": "eight-node quadrilaterals", "critical_load_factor": 0.028898257},
+    {
+      "name": "Abaqus, CPS8",
+      "load_factor": [0.0099177, 0.019283, 0.026308, 0.027443, 0.028008, 0.028325, 0.028479, 0.028579, 0.028657, 0.028725, 0.028789, 0.028853, 0.028918, 0.028985, 0.029055, 0.029129, 0.029207, 0.02929, 0.029377, 0.029469, 0.029566, 0.029668, 0.029776, 0.029888, 0.030006, 0.03013, 0.030259, 0.030393],
+      "v/H": [0.0003480662, 0.00131368, 0.00646878, 0.0124384, 0.02140181, 0.03467637, 0.04793498, 0.06116952, 0.07437271, 0.08753754, 0.1006571, 0.1137246, 0.1267332, 0.1396763, 0.1525473, 0.1653395, 0.1780465, 0.1906619, 0.2031795, 0.2155929, 0.227896, 0.2400829, 0.2521476, 0.2640843, 0.2758874, 0.2875512, 0.2990703, 0.3104395],
+      "w/H": [0.001995943, 0.0038993, 0.005369098, 0.005694157, 0.006055341, 0.006723386, 0.00764404, 0.008839042, 0.01031407, 0.01207069, 0.01410893, 0.01642806, 0.01902688, 0.02190383, 0.02505711, 0.02848467, 0.03218423, 0.03615333, 0.0403893, 0.04488929, 0.04965026, 0.05466902, 0.05994218, 0.0654662, 0.07123737, 0.07725184, 0.08350559, 0.08999444]
+    }
+  ]
+}

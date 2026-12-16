@@ -1,0 +1,37 @@
+name = "PlaneHVEM"
+uuid = "2d1f513b-5834-4d1e-a3cf-7d91fca28f25"
+authors = ["Francesco S. Liguori", "Antonio Madeo"]
+version = "0.1.0"
+
+[deps]
+Arpack = "7d9fca2a-8960-54d3-9f78-7d1dccf2cb97"
+JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+PrecompileTools = "aea7be01-6a6a-4083-8856-8a6e6704d82a"
+Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
+Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
+
+[weakdeps]
+Gmsh = "705231aa-382f-11e9-3f0c-b7cb4346fdeb"
+GLMakie = "e9467ef8-e4e7-5192-8a1a-b1aee30e663a"
+NativeFileDialog = "e1fe445b-aa65-4df4-81c1-2041507f0fd4"
+
+[extensions]
+PlaneHVEMGmshExt = "Gmsh"
+PlaneHVEMGLMakieExt = ["GLMakie", "NativeFileDialog"]
+
+[compat]
+Arpack = "0.5"
+Gmsh = "0.3"
+GLMakie = "0.13"
+JSON = "1"
+NativeFileDialog = "0.2"
+PrecompileTools = "1"
+julia = "1.10"
+
+[extras]
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Test"]
