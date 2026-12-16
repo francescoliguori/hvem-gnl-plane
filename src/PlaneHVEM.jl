@@ -30,6 +30,7 @@ include("solve.jl")
 include("plotting.jl")
 
 const SOURCE = normpath(joinpath(@__DIR__, ".."))
+const RELEASE = string(pkgversion(@__MODULE__))
 
 "Path of a file of the package; in the compiled program the files are in share/PlaneHVEM"
 function resource(parts...)

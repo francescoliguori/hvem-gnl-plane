@@ -21,6 +21,7 @@ Usage: julia --project=. main.jl [names or files] [options]
 The names are those of the list: examples, scripts, "examples", "scripts" or "all". Without names a menu appears.
 
   --list                 list of the examples and of the scripts
+  --version              version of the program
   --output=FOLDER        folder of the results (default: results)
   --strain=NAME,...      green-lagrange, edge, biot (default: that of the file; for the scripts, those of the paper)
 Input files only:
@@ -110,6 +111,7 @@ end
 function main(args)
     "--help" in args && return print(USAGE)
     "--list" in args && return print_list()
+    "--version" in args && return println("PlaneHVEM ", P.RELEASE)
     o, rest = read_options(args); kw = Dict{Symbol,String}(); names = String[]
     for a in rest
         m = match(r"^--(mesh|type)=(.*)$", a)

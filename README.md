@@ -8,7 +8,17 @@ traced with Riks' arc-length method.
 The folder `data` holds the examples of the paper as JSON files that can be read and changed by hand. The package is written
 in Julia, and the numerical part does not depend on the graphical interface.
 
-## Installation and first start
+## Windows installer
+
+`PlaneHVEM-0.1.3-windows-setup.exe`, among the files of the release, installs the window without Julia, for the current user only. It needs
+a 64-bit processor from 2013 on and 1.3 GB of disk. Windows may warn that the publisher is unknown, because the program has no digital
+signature. The folder `bin` of the program also has `PlaneHVEM-terminal.exe`, which takes the arguments of `main.jl` described below.
+
+The installed program contains Julia, Gmsh, UMFPACK and other libraries, and as a whole it is distributed under the GNU General Public
+License, version 3. The licences and the addresses of the sources are in its folder `licences`. The scripts that build it are in
+`packaging`.
+
+## Installation from the source and first start
 
 1. Install [Julia](https://julialang.org/downloads/) 1.11 or later (tested with 1.11.6 on Windows). The numerical part alone works
    from version 1.10.
@@ -297,6 +307,7 @@ critical load factors, `{"name": ..., "critical_load_factor": ...}`.
 | `ext/` | window: `style.jl` colours, fonts and icons, `widgets.jl` buttons, menus, fields, `side.jl` panel on the left, `state.jl` problem and results, `draw.jl`, `dimension.jl` and `meshpage.jl` pages of drawing and mesh, `body.jl` stress map, `curve.jl` curve, `modes.jl` critical loads and modes, `window.jl` pages and events, `export.jl` files |
 | `ext/PlaneHVEMGmshExt.jl` | free meshes |
 | `app/` | environment and start of the window |
+| `packaging/` | scripts of the Windows program: `julia packaging/build.jl`, then Inno Setup on `installer.iss`; `replacements` has empty packages in place of libraries that the program does not use |
 | `test/runtests.jl`, `test/scripts.jl`, `test/window.jl` | tests of the numerical part; test of the window, `julia -t 4 --project=app test/window.jl` |
 
 ## Authors, citation and licence
@@ -307,7 +318,7 @@ If you use this code, please cite the article it belongs to: F. S. Liguori, A. M
 measure for geometrically nonlinear hybrid virtual elements on polygonal meshes*, 2026. The data of the citation are in
 `CITATION.cff`.
 
-The code is distributed under the MIT licence (`LICENSE`).
+The code is distributed under the MIT licence (`LICENSE`), the compiled program under the GNU General Public License, version 3.
 
 Gmsh is a separate program, with its own licence (GNU GPL, version 2 or later), downloaded by the package manager of Julia. It is
 not included here.

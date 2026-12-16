@@ -82,7 +82,7 @@ function status_bar!(a::App)
     line!(ui, lift(s -> [Point2f(0, STATUSBAR + 0.5), Point2f(s[1], STATUSBAR + 0.5)], ui.size))
     text = Observable("")
     colour = Observable(c[:idle])
-    info = a.page == :start ? "version $(pkgversion(P))" :
+    info = a.page == :start ? "version $(P.RELEASE)" :
         join(filter(!isempty, [basename(a.path), get(a.doc, "units", "") == "" ? "" :
         "units: " * a.doc["units"], a.dirty ? "not saved" : ""]), "   ")
     own!(ui, scatter!(ui.scene, lift(q -> [Point2f(q.origin[1] + 22, q.origin[2] + STATUSBAR / 2)], r);
