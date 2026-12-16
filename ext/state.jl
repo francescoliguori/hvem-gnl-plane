@@ -74,6 +74,7 @@ Base.@kwdef mutable struct App
     playing::Bool = false
     view::Any = nothing
     rebuild::Bool = false
+    newer::String = ""                       # number of a newer version of the installed program
     clock::Dict{Symbol,Float64} = Dict(:map => 0.0, :play => 0.0, :click => 0.0, :drag => 0.0)
     ask_open::Any = () -> NativeFileDialog.pick_file(""; filterlist="json")
     ask_save::Any = (name, kind) -> NativeFileDialog.save_file(name; filterlist=kind)

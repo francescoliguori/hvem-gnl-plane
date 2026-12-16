@@ -224,6 +224,34 @@ end
     close(a.glscreen)
 end
 
+@testset "meshes of the examples in the window" begin
+    a = PlaneHVEM.gui(; visible=false, wait=false); W.turn!(a)
+    for name in examples()
+        W.open_problem!(a, example(name)); W.go_page!(a, :mesh); W.turn!(a); L = P.size_of(a.doc); n = length(a.doc["mesh"])
+        types = W.structured_possible(a.doc) ? (1, 2, 3) : (2, 3)
+        for t in types
+            f = W.mesh_form!(a); f[:type] = t; f[:n] = [7, 3]; f[:size] = f[:cell] = L / 50; f[:hole] = L / 80
+            W.generate!(a); W.turn!(a); @test a.phase != :error
+            W.go_page!(a, :analysis); W.turn!(a); @test a.page == :analysis && a.problem.meshes[a.meshnumber].name == a.meshname
+            W.go_page!(a, :mesh); W.turn!(a)
+        end
+        @test length(a.doc["mesh"]) == n + length(types)
+        for m in [m["name"] for m in a.doc["mesh"]][1:end-1]; W.remove_mesh!(a, m); W.turn!(a); end
+        W.go_page!(a, :analysis); W.turn!(a); @test a.page == :analysis && a.phase != :error
+    end
+    close(a.glscreen)
+end
+
+@testset "notice of a newer version" begin
+    a = PlaneHVEM.gui(; visible=false, wait=false); W.turn!(a)
+    tips() = [w.tip for w in a.ui.widgets]; notice() = any(t -> startswith(t, "Open the page of the new version"), tips())
+    for (tag, newer) in ("" => false, "v" * P.RELEASE => false, "v0.0.9" => false, "not a version" => false, "v99.1.0" => true)
+        wait(W.check_version!(a; latest=() -> tag)); W.turn!(a); @test notice() == newer
+    end
+    @test a.newer == "99.1.0"; a.newer = ""; a.rebuild = true; W.turn!(a); @test !notice()
+    close(a.glscreen)
+end
+
 @testset "buckling in the window" begin
     a = PlaneHVEM.gui(; visible=false, wait=false); W.turn!(a)
     W.open_problem!(a, example("strip_axial_load"))

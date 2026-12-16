@@ -3,6 +3,7 @@ module PlaneHVEMGLMakieExt
 
 using PlaneHVEM, GLMakie, LinearAlgebra, Printf
 import NativeFileDialog, JSON
+import PlaneHVEM: Downloads
 using PrecompileTools
 import GLMakie.Makie: Observables
 const P = PlaneHVEM
@@ -17,6 +18,7 @@ include("modes.jl")
 include("draw.jl")
 include("dimension.jl")
 include("meshpage.jl")
+include("update.jl")
 include("window.jl")
 include("export.jl")
 include("precompile.jl")

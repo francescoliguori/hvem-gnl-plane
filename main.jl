@@ -148,8 +148,16 @@ function main(args)
     all(x -> x[2] == "done", summary) || exit(1)
 end
 
-if abspath(PROGRAM_FILE) == @__FILE__()
-    try main(ARGS) catch e
-        e isa P.InputError || rethrow(); println(e.msg); exit(1)
+"`main` with the exit code of the program: 1 after a wrong argument"
+function run_main(args)
+    try
+        main(args)
+        return 0
+    catch e
+        e isa P.InputError || rethrow()
+        println(e.msg)
+        return 1
     end
 end
+
+abspath(PROGRAM_FILE) == @__FILE__() && exit(run_main(ARGS))

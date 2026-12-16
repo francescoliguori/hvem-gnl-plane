@@ -1,5 +1,6 @@
-# Use of the program during the compilation, so that its functions are compiled in advance.
-using PlaneHVEMApp, PlaneHVEM, GLMakie, NativeFileDialog, Gmsh
+# Use of the program during the compilation, so that the functions of the libraries are compiled in advance.
+push!(LOAD_PATH, joinpath(@__DIR__, "Program"))
+using GLMakie, NativeFileDialog, Gmsh, PlaneHVEM, PlaneHVEMTerminal
 const W = Base.get_extension(PlaneHVEM, :PlaneHVEMGLMakieExt)
 a = PlaneHVEM.gui(; visible=false, wait=false)
 for file in ("cook", "tapered_a", "strip_axial_load"), type in (:nonlinear, :buckling)
@@ -8,5 +9,5 @@ for file in ("cook", "tapered_a", "strip_axial_load"), type in (:nonlinear, :buc
     W.turn!(a); W.go!(a, 2); W.turn!(a)
     for page in (:draw, :mesh, :analysis); W.go_page!(a, page); W.turn!(a); end
 end
+W.go_page!(a, :mesh); W.turn!(a); W.mesh_form!(a)[:type] = 2; W.generate!(a); W.turn!(a)
 GLMakie.Makie.colorbuffer(a.glscreen); close(a.glscreen)
-PlaneHVEMApp.Terminal.main(["cook", "patch_test", "--output=" * mktempdir()])

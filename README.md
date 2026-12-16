@@ -10,9 +10,11 @@ in Julia, and the numerical part does not depend on the graphical interface.
 
 ## Windows installer
 
-`PlaneHVEM-0.1.3-windows-setup.exe`, among the files of the release, installs the window without Julia, for the current user only. It needs
-a 64-bit processor from 2013 on and 1.3 GB of disk. Windows may warn that the publisher is unknown, because the program has no digital
-signature. The folder `bin` of the program also has `PlaneHVEM-terminal.exe`, which takes the arguments of `main.jl` described below.
+`PlaneHVEM-0.1.4-windows-setup.exe`, among the files of the release, installs the window without Julia, for the current user
+only. It needs a 64-bit processor from 2013 on and 1.4 GB of disk. Windows may warn that the publisher is unknown, because
+the program has no digital signature. At the start the installed program asks GitHub for the number of the latest release,
+and if there is a newer one it shows a notice with a link to its page. It sends nothing else. The folder `bin` of the program
+also has `PlaneHVEM-terminal.exe`, which takes the arguments of `main.jl` described below.
 
 The installed program contains Julia, Gmsh, UMFPACK and other libraries, and as a whole it is distributed under the GNU General Public
 License, version 3. The licences and the addresses of the sources are in its folder `licences`. The scripts that build it are in
@@ -307,7 +309,7 @@ critical load factors, `{"name": ..., "critical_load_factor": ...}`.
 | `ext/` | window: `style.jl` colours, fonts and icons, `widgets.jl` buttons, menus, fields, `side.jl` panel on the left, `state.jl` problem and results, `draw.jl`, `dimension.jl` and `meshpage.jl` pages of drawing and mesh, `body.jl` stress map, `curve.jl` curve, `modes.jl` critical loads and modes, `window.jl` pages and events, `export.jl` files |
 | `ext/PlaneHVEMGmshExt.jl` | free meshes |
 | `app/` | environment and start of the window |
-| `packaging/` | scripts of the Windows program: `julia packaging/build.jl`, then Inno Setup on `installer.iss`; `replacements` has empty packages in place of libraries that the program does not use |
+| `packaging/` | scripts of the Windows program: `julia packaging/build.jl`, then Inno Setup on `installer.iss`. After a change to PlaneHVEM alone, `build.jl --update` compiles only that; `other_computer.py` checks the result; `replacements` has empty packages in place of libraries that the program does not use, and a version of Gmsh.jl that does not depend on the folder of the compilation |
 | `test/runtests.jl`, `test/scripts.jl`, `test/window.jl` | tests of the numerical part; test of the window, `julia -t 4 --project=app test/window.jl` |
 
 ## Authors, citation and licence

@@ -1,5 +1,5 @@
 # Collects the licences of the program and of the libraries that it contains in the folder `licences` of the program.
-# Called by build.jl; it stops if a library has no licence text.
+# Called by finish.jl; it stops if a library has no licence text.
 import TOML, Pkg
 
 const NOTICE = """
@@ -26,6 +26,9 @@ Libraries
 ---------
 """
 
+"Libraries whose licence is not in their binary package: the text, from the source, is in the folder texts"
+const NO_TEXT = ["libcoremath.dll" => "CORE-MATH", "libzstd-1.dll" => "Zstandard"]
+
 function collect_licences(out, manifest, root)
     folder = joinpath(out, "licences"); rm(folder; recursive=true, force=true); mkpath(joinpath(folder, "libraries")); mkpath(joinpath(folder, "packages"))
     cp(joinpath(root, "LICENSE"), joinpath(folder, "PlaneHVEM.txt"); force=true)
@@ -37,15 +40,16 @@ function collect_licences(out, manifest, root)
         texts = joinpath(d, "share", "licenses")
         if isdir(texts)
             for l in readdir(texts); cp(joinpath(texts, l), joinpath(folder, "libraries", l); force=true); end
-        elseif isfile(joinpath(d, "bin", "libcoremath.dll"))          # its text is not in the binary package
-            mkpath(joinpath(folder, "libraries", "CORE-MATH")); cp(joinpath(root, "packaging", "texts", "CORE-MATH.txt"), joinpath(folder, "libraries", "CORE-MATH", "LICENSE.txt"); force=true)
+        elseif (k = findfirst(x -> isfile(joinpath(d, "bin", x[1])), NO_TEXT)) !== nothing
+            to = joinpath(folder, "libraries", NO_TEXT[k][2]); mkpath(to)
+            cp(joinpath(root, "packaging", "texts", NO_TEXT[k][2] * ".txt"), joinpath(to, "LICENSE.txt"); force=true)
         elseif any(f -> endswith(f, ".dll"), Iterators.flatten(last.(walkdir(d))))
             push!(missing_, d)
         end
     end
     isempty(missing_) || error("no licence for: " * join(missing_, ", "))
     cp(joinpath(folder, "libraries", "LinearElasticity", "LICENSE.md"), joinpath(folder, "GPL-3.txt"); force=true)
-    packages = sort([(n, get(e[1], "version", ""), e[1]["uuid"]) for (n, e) in TOML.parsefile(manifest)["deps"] if haskey(e[1], "git-tree-sha1")])
+    packages = sort([(n, get(e[1], "version", ""), e[1]["uuid"]) for (n, e) in TOML.parsefile(manifest)["deps"] if haskey(e[1], "git-tree-sha1") || n == "Gmsh"])
     Pkg.activate(dirname(manifest))
     for (n, _, uuid) in packages
         endswith(n, "_jll") && continue

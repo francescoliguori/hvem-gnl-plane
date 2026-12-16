@@ -75,7 +75,7 @@ function generate!(a::App)
     else
         m["name"] = "cut grid " * short_number(f[:cell]); m["type"] = "cut grid"; m["size"] = f[:cell]
     end
-    name = m["name"]; t = deepcopy(a.doc); t["mesh"] = Any[m]
+    name = m["name"]; t = deepcopy(a.doc); t["mesh"] = Any[m]; delete!(t, "default_mesh")
     p = P.problem_from(t, a.dir; complete=false); a.meshes[name] = P.build_mesh(p, p.meshes[1])
     any(q -> get(q, "name", "") == name, a.doc["mesh"]) || edit!(d -> push!(d["mesh"], m), a)
     a.meshname = name; a.synced = false; a.phase = :ready; a.message = "Mesh generated"; a.rebuild = true

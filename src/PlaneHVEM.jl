@@ -11,7 +11,7 @@ module PlaneHVEM
 
 using LinearAlgebra, SparseArrays, Statistics
 import Arpack: eigs
-import JSON
+import JSON, Downloads
 using PrecompileTools
 
 include("quadrature.jl")
@@ -32,11 +32,10 @@ include("plotting.jl")
 const SOURCE = normpath(joinpath(@__DIR__, ".."))
 const RELEASE = string(pkgversion(@__MODULE__))
 
-"Path of a file of the package; in the compiled program the files are in share/PlaneHVEM"
-function resource(parts...)
-    compiled = joinpath(Sys.BINDIR, "..", "share", "PlaneHVEM")
-    return normpath(isdir(compiled) ? compiled : SOURCE, parts...)
-end
+const PROGRAM = joinpath("..", "share", "PlaneHVEM")
+"Is this the compiled program? Its files are in share/PlaneHVEM"
+installed() = isdir(joinpath(Sys.BINDIR, PROGRAM))
+resource(parts...) = normpath(installed() ? joinpath(Sys.BINDIR, PROGRAM) : SOURCE, parts...)
 
 examples() = [splitext(f)[1] for f in readdir(resource("data")) if endswith(f, ".json")]
 

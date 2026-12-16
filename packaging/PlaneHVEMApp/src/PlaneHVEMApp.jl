@@ -1,41 +1,33 @@
-# Entry points of the compiled program: the window and the terminal version.
+# The fixed part of the compiled program: the libraries and the two entry points. PlaneHVEM itself is loaded at the start from the
+# folder of the program, where it is compiled apart, so that a change to it does not need the compilation of all the rest.
 module PlaneHVEMApp
 
-using GLMakie, NativeFileDialog, Gmsh, PlaneHVEM
+using GLMakie, NativeFileDialog, Gmsh, Arpack, JSON, PrecompileTools, LinearAlgebra, Printf, SparseArrays, Statistics
 
-module Terminal
-include(joinpath(@__DIR__, "..", "..", "..", "main.jl"))
-end
+const WINDOW = Base.PkgId(Base.UUID("2d1f513b-5834-4d1e-a3cf-7d91fca28f25"), "PlaneHVEM")
+const TERMINAL = Base.PkgId(Base.UUID("5f0d2d0e-9d0c-4c57-a0c4-6a2f4b1f7c55"), "PlaneHVEMTerminal")
 
-const LOG = Ref{IO}(devnull)
-
-function failure(e, trace)
-    text = sprint(showerror, e, trace)
-    println(LOG[], text); flush(LOG[])
-    return Cint(1)
+"Load one of the two packages from the folder of the program only"
+function load(package)
+    share = normpath(joinpath(Sys.BINDIR, "..", "share"))
+    copy!(LOAD_PATH, [joinpath(share, "PlaneHVEM", "environment"), "@stdlib"]); copy!(DEPOT_PATH, [joinpath(share, "julia")])
+    return Base.require(package)
 end
 
 function window_main()::Cint
     folder = joinpath(get(ENV, "LOCALAPPDATA", tempdir()), "PlaneHVEM"); mkpath(folder)
-    LOG[] = open(joinpath(folder, "log.txt"), "w")
-    redirect_stdout(LOG[]); redirect_stderr(LOG[])            # the program has no console
+    log = open(joinpath(folder, "log.txt"), "w")
+    redirect_stdout(log); redirect_stderr(log)                # the program has no console
     try
-        PlaneHVEM.gui(isempty(ARGS) ? nothing : ARGS[1]; wait=true)
+        P = load(WINDOW)
+        Base.invokelatest(P.gui, isempty(ARGS) ? nothing : ARGS[1]; wait=true)
         return 0
     catch e
-        return failure(e, catch_backtrace())
-    end
-end
-
-function terminal_main()::Cint
-    try
-        Terminal.main(ARGS)
-        return 0
-    catch e
-        e isa PlaneHVEM.InputError || rethrow()
-        println(e.msg)
+        println(log, sprint(showerror, e, catch_backtrace())); flush(log)
         return 1
     end
 end
+
+terminal_main()::Cint = Base.invokelatest(load(TERMINAL).run_main, ARGS)
 
 end

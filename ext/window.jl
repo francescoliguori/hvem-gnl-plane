@@ -116,6 +116,7 @@ function start_page!(a::App)
         colour=:text)
     text_in!(ui, area(ui, (w, h) -> (margin(w), 112, 800, 28)),
         "Choose one, then press Run. Every setting can be changed afterwards."; size=14, colour=:muted)
+    version_notice!(a, margin)
     function place(k)
         i, j = (k - 1) % 3, (k - 1) ÷ 3
         return area(ui, (w, h) -> (m = margin(w); cw = (w - 2m - tall(w) - 60) / 3;
@@ -548,8 +549,13 @@ function P.gui(file=nothing; dark=false, size=(1440, 900), visible=true, wait=!i
     on(_ -> (guard(() -> turn!(a), ui); nothing), events(fig).tick)
     a.glscreen = GLMakie.Screen(; title="PlaneHVEM", visible=visible, focus_on_show=visible, framerate=60.0)
     display(a.glscreen, fig)
+    GLMakie.GLFW.SetWindowIcon(GLMakie.to_native(a.glscreen), Makie.load_icon.(readdir(P.resource("assets", "icons"); join=true)))
     visible && GLMakie.GLFW.SetWindowSizeLimits(GLMakie.to_native(a.glscreen), 1180, 720,
         GLMakie.GLFW.DONT_CARE, GLMakie.GLFW.DONT_CARE)
-    wait && Base.wait(a.glscreen)
+    check = visible && P.installed() ? check_version!(a) : nothing
+    if wait
+        Base.wait(a.glscreen)
+        check === nothing || Base.wait(check)                # Julia crashes if it exits during a request
+    end
     return a
 end
