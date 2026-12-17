@@ -20,6 +20,7 @@ function finish_buckling!(a::App, b)
     a.phase = :done
     a.message = "First critical load factor $(show_number(b.load_factor[1]; digits=5))"
     n < a.settings.modes && (a.message *= "; no other positive ones were found")
+    a.message *= "; time of the analysis " * duration(a.seconds)
     a.critical = (a.meshnumber, a.model.measure, b.load_factor[1])
     a.factor = automatic_factor(a)
     a.limits = nothing

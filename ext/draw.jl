@@ -176,7 +176,7 @@ function canvas!(a::App, card; foot=0)
     for k in (:rectanglezoom, :limitreset)
         deregister_interaction!(ax, k)
     end
-    return ax
+    return middle_pan!(ax)
 end
 function page_card(a::App)
     W = side_width(a.ui.size[][1])
@@ -576,7 +576,7 @@ function item_rows!(s::Side, i::P.Item)
     checkbox!(v -> edit!(d -> P.set_fixed!(d, i, fx, v), a), a.ui, put(s, 188, 76, 28), "in y", fy;
         tip="No displacement in the direction y")
     s.y += 30
-    label("Follow"); q(t) = P.is_output(d, i, "displacement $t")
+    label("In the curve"); q(t) = P.is_output(d, i, "displacement $t")
     checkbox!(v -> edit!(d -> P.set_output!(d, i, "displacement x", v), a), a.ui, put(s, 108, 76, 28), "u",
         q("x"); tip="Draw the displacement in x against the load (its mean on a side)")
     checkbox!(v -> edit!(d -> P.set_output!(d, i, "displacement y", v), a), a.ui, put(s, 188, 76, 28), "v",

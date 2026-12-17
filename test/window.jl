@@ -1,5 +1,5 @@
 # Test of the window, with a hidden one driven by simulated mouse and keyboard events. It needs the packages of the window:
-#   julia -t 4 --project=app test/window.jl
+#   julia -t 4,1 --project=app test/window.jl
 using GLMakie, NativeFileDialog, Gmsh, PlaneHVEM, Test, LinearAlgebra
 const P = PlaneHVEM
 const W = Base.get_extension(PlaneHVEM, :PlaneHVEMGLMakieExt)
@@ -361,5 +361,56 @@ end
     key(a, Keyboard.f5)
     finish(a)
     @test a.linear && a.phase == :done
+    close(a.glscreen)
+end
+
+@testset "values at the nodes and time of the analysis" begin
+    a = PlaneHVEM.gui(; visible=false, wait=false); W.turn!(a)
+    W.open_problem!(a, example("cook")); W.turn!(a)
+    W.set!(a; type=:nonlinear, max_steps=4); W.turn!(a); key(a, Keyboard.f5); finish(a)
+    @test occursin("time of the analysis", a.message) && a.seconds > 0
+    key(a, Keyboard.p); @test a.probing
+    b = a.view.body; to = W.to_pixels(b.ax.finallimits[], b.ax.scene.viewport[]); x = b.nodes[]
+    pixel(i) = to(Point2f(x[1, i], x[2, i]))
+    for i in (5, 9)
+        q = pixel(i); click(a, q[1] + 2, a.ui.size[][2] - q[2] + 2)
+    end
+    @test a.probes == [5, 9]
+    U = a.U[end]; c = W.node_points(a)
+    @test all(length(c[i]) >= 1 for i in axes(x, 2))
+    row = [t[] for t in a.view.body.probe_cells[3]]
+    @test row[2] == "9" && row[3] == W.show_number(U[17]) && row[4] == W.show_number(U[18])
+    @test row[5] == W.show_number(sum(b.values[][c[9]]) / length(c[9]))
+    key(a, Keyboard._4); @test a.view.body.probe_cells[1][5][] == "von Mises"
+    q = pixel(5); click(a, q[1], a.ui.size[][2] - q[2]); @test a.probes == [9]
+    key(a, Keyboard.p); @test !a.probing && isempty(a.probes) && a.view.body.probe_count[] == 0
+    @test all(t[] == "" for row in a.view.body.probe_cells for t in row)
+    @test W.duration(0.0432) == "0.043 s" && W.duration(12.3) == "12 s" && W.duration(119.7) == "2 min 0 s"
+    close(a.glscreen)
+end
+
+@testset "displacement maps, bands, reactions, table of the nodes, middle button" begin
+    a = PlaneHVEM.gui(; visible=false, wait=false); W.turn!(a)
+    W.open_problem!(a, example("shallow_arch")); W.turn!(a)
+    W.set!(a; type=:nonlinear, max_steps=6); W.turn!(a); key(a, Keyboard.f5); finish(a)
+    U = a.U[end]; d = P.map_points(a.smap, a.model, U) - P.map_points(a.smap, a.model, zero(U))
+    key(a, Keyboard._5); @test a.view.body.values[] ≈ d[1, :]
+    key(a, Keyboard._7); @test a.view.body.values[] ≈ vec(hypot.(d[1, :], d[2, :])) && W.quantity_name(a) == "|U|"
+    key(a, Keyboard.b); @test a.bands && length(unique(a.view.body.cmap[])) <= 12
+    key(a, Keyboard.r); r = a.view.body.reaction_cells
+    @test a.view.body.reaction_count[] == 3 && r[2][1][] == "left hinge" && r[4][1][] == "Sum of the loads"
+    key(a, Keyboard.r); @test a.view.body.reaction_count[] == 0 && all(t[] == "" for row in r for t in row)
+    key(a, Keyboard.r)
+    sol = P.reactions(a.problem, a.model, U, a.load_factor[end])
+    @test abs(sum(x[2] for x in sol)) < 1e-8 * abs(sol[1][2])
+    @test abs(sum(x[3] for x in sol)) < 1e-8 * abs(sol[3][3])
+    a.probes = [5, 40]; lines = split(W.node_table(a, ","), "\n"; keepempty=false)
+    @test length(lines) == length(a.stations) + 1 && length(split(lines[2], ",")) == 1 + 2 * 6
+    @test parse(Float64, split(lines[end], ",")[2]) == U[9]
+    W.copy!(a, "x", "Values"); @test a.message in ("Values copied", "The clipboard cannot be used now")
+    b = a.view.body.ax; l = b.finallimits[]; v = b.scene.viewport[]; p = v.origin .+ v.widths ./ 2
+    e(a).mouseposition[] = Tuple(Float64.(p)); e(a).mousebutton[] = Makie.MouseButtonEvent(Mouse.middle, Mouse.press)
+    e(a).mouseposition[] = Tuple(Float64.(p .+ (40, 0))); e(a).mousebutton[] = Makie.MouseButtonEvent(Mouse.middle, Mouse.release)
+    W.turn!(a); @test b.finallimits[].origin[1] ≈ l.origin[1] - 40 * l.widths[1] / v.widths[1] rtol = 1e-3
     close(a.glscreen)
 end

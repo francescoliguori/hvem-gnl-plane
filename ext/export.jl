@@ -31,24 +31,53 @@ function save_dialog!(a::App)
     say!(a, "Problem saved in $f")
 end
 say!(a::App, text) = (a.message = text; a.view.show_status())
+copy!(a::App, text, what) = say!(a, try clipboard(a.ui, text); "$what copied" catch
+    "The clipboard cannot be used now" end)
 
 const EXPORTS = ["Picture of the body (PNG)", "Picture of the curve (PNG)", "Curve (CSV)",
-    "Copy the Julia commands"]
-export_menu!(a::App, r) = a.modal ? open_menu!(k -> export!(a, (1, 3, 4)[k]), a.ui, r,
-    [EXPORTS[1], "Critical load factors (CSV)", EXPORTS[4]]; width=230, align=:right) :
-                          open_menu!(k -> export!(a, k), a.ui, r, EXPORTS; width=230, align=:right)
+    "Copy the Julia commands", "Values at the nodes (CSV)"]
+function export_menu!(a::App, r)
+    ks = [a.modal ? [1, 3, 4] : [1, 2, 3, 4]; isempty(a.probes) ? Int[] : [5]]
+    names = [a.modal && k == 3 ? "Critical load factors (CSV)" : EXPORTS[k] for k in ks]
+    open_menu!(k -> export!(a, ks[k]), a.ui, r, names; width=230, align=:right)
+end
 
 function export!(a::App, k)
     name = splitext(basename(a.path))[1] * "_" * replace(a.problem.meshes[a.meshnumber].name,
         r"[^A-Za-z0-9]+" => "_")
     if k == 4
-        clipboard(julia_commands(a)); return say!(a, "Julia commands copied")
+        return copy!(a, julia_commands(a), "Julia commands")
     end
-    f = chosen_path(a, name * (a.modal ? "_mode_$(a.at)" : "_body", "_curve", a.modal ? "_critical" : "")[k],
-        k == 3 ? "csv" : "png")
+    f = chosen_path(a, name * (a.modal ? "_mode_$(a.at)" : "_body", "_curve", a.modal ? "_critical" : "", "",
+        "_nodes")[k], k in (3, 5) ? "csv" : "png")
     isempty(f) && return
-    k == 1 ? body_picture(a, f) : k == 2 ? curve_picture(a, f) : a.modal ? write_modes(a, f) : write_curve(a, f)
+    k == 1 ? body_picture(a, f) : k == 2 ? curve_picture(a, f) : k == 5 ? write(f, node_table(a, ",")) :
+        a.modal ? write_modes(a, f) : write_curve(a, f)
     say!(a, "Saved in $f")
+end
+
+"""
+Displacements and stresses of the probed nodes at every step, or displacements of every mode, one line each; the stress at
+a node is the mean on the elements around it
+"""
+function node_table(a::App, sep)
+    v = a.view.body; v.corners[] === nothing && (v.corners[] = node_points(a)); c = v.corners[]
+    elements = unique(searchsortedlast(a.smap.offset, q - 1) for i in a.probes for q in c[i])
+    names = a.modal ? ["U1", "U2"] : ["U1", "U2", P.STRESS_NAMES...]
+    lines = [join([a.modal ? ["mode", "critical load factor"] : ["load factor"];
+        [n * " node $i" for i in a.probes for n in names]], sep)]
+    for (k, s) in enumerate(a.stations)
+        U = station_U(a, s); row = a.modal ? Any[k, a.load_factor[s.step]] : Any[station_load(a, s)]
+        S = a.modal ? nothing : [P.map_stress(a.smap, a.model, U, j; linear=a.linear, elements) for j in 1:3]
+        for i in a.probes
+            push!(row, U[2i-1], U[2i])
+            a.modal && continue
+            x, y, t = (S[j][c[i]] for j in 1:3)
+            append!(row, sum.((x, y, t, sqrt.(x .^ 2 .- x .* y .+ y .^ 2 .+ 3t .^ 2))) ./ length(x))
+        end
+        push!(lines, join(string.(row), sep))
+    end
+    return join(lines, "\n") * "\n"
 end
 
 function julia_commands(a::App)
@@ -83,7 +112,7 @@ function body_picture(a::App, file)
         color=("#3A424E", 0.6), linewidth=0.8)
     lines!(ax, loop_points(loops, x); color="#1D232C", linewidth=1.4)
     Colorbar(fig[1, 2]; colormap=v.cmap[], limits=v.crange[], lowclip=first(v.cmap[]), highclip=last(v.cmap[]),
-        label=a.modal ? MODE_LABEL : P.STRESS_NAMES[a.component], height=Relative(0.6), size=12, spinewidth=0)
+        label=quantity_name(a), height=Relative(0.6), size=12, spinewidth=0)
     limits!(ax, l)
     save(file, fig; px_per_unit=3)
 end
@@ -114,13 +143,16 @@ const DRAW_HELP = [("Select, point, segment, arc, hole", "V, P, S, A, C"), ("Dim
                    ("Move a point or a number", "drag with Select"),
                        ("Change a dimension", "click its number twice"), ("Fit to the window", "F"),
                        ("New, open, save", "Ctrl+N, Ctrl+O, Ctrl+S"), ("Theme", "T"),
-                       ("Zoom, move the view", "wheel, drag with the right button")]
+                       ("Zoom, move the view", "wheel, drag with the right or middle button")]
 const HELP = [("Run, stop", "F5, Esc"), ("Previous or next step", "left, right arrow"),
     ("First or last step", "Home, End"), ("Play or pause", "space"), ("S11, S22, S12, von Mises", "1, 2, 3, 4"),
+              ("U1, U2, |U|", "5, 6, 7"), ("Colours in bands", "B"),
               ("Mesh lines, undeformed outline", "M, U"), ("Fit to the window", "F, double click"),
+                  ("Values at the nodes, copy them", "P and click on the nodes, Ctrl+C"),
+                  ("Reactions at the constraints", "R"),
                   ("Keep the curve", "K"), ("Side by side or stacked", "L"), ("Theme", "T"),
               ("Open, save, export", "Ctrl+O, Ctrl+S, Ctrl+E"), ("Go to a step", "click on the curve"),
-                  ("Zoom, move", "wheel, drag")]
+                  ("Zoom, move", "wheel, drag with the left or middle button")]
 
 function show_help!(a::App)
     ui = a.ui

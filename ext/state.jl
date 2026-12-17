@@ -46,6 +46,8 @@ Base.@kwdef mutable struct App
     settings::P.Settings = P.Settings()
     model::Any = nothing
     smap::Any = nothing
+    busy::Bool = false                       # the model is being built, by several threads: no drawing meanwhile
+    seconds::Float64 = 0.0                   # time of the last analysis, without the drawing
     phase::Symbol = :ready                   # :ready | :running | :done | :stopped | :failed | :error
     message::String = "Ready"
     stale::Bool = false
@@ -66,6 +68,10 @@ Base.@kwdef mutable struct App
     typed::Tuple{Float64,Float64} = (0.0, 1.0)
     meshlines::Union{Nothing,Bool} = nothing # nothing: automatic
     ghost::Bool = true
+    probing::Bool = false
+    reacting::Bool = false
+    bands::Bool = false
+    probes::Vector{Int} = []                 # nodes whose values are shown
     stacked::Bool = false
     more::Bool = false
     quantities::Tuple{Int,Int} = (0, 1)      # vertical and horizontal axis: 0 load factor, k the output k
@@ -123,8 +129,17 @@ end
 
 choose_mesh!(a::App, k) = (m = P.build_mesh(a.problem, a.problem.meshes[k]); a.meshnumber = k; set_mesh!(a, m))
 
-function set_mesh!(a::App, mesh)
-    a.model = P.build_model(a.problem, mesh; measure=a.settings.measure); a.smap = P.StressMap(a.model)
+function set_mesh!(a::App, mesh; model=nothing)
+    same = a.model !== nothing && a.model.mesh === mesh && a.smap !== nothing
+    same || (a.probes = Int[])
+    a.busy = true
+    try
+        model === nothing && (model = P.build_model(a.problem, mesh; measure=a.settings.measure))
+        same || (a.smap = P.StressMap(model))                  # the map depends only on the mesh
+        a.model = model
+    finally
+        a.busy = false
+    end
     a.load_factor = [0.0]; a.U = [zeros(a.model.nd)]; a.levels = []; a.stations = [Station(1, 0)]; a.at = 1
     a.outputs = Dict(o.name => [0.0] for o in a.problem.outputs)
     a.phase = :ready
@@ -144,7 +159,7 @@ end
 function run!(a::App)
     (running(a) || a.problem === nothing) && return
     leave_field!(a.ui) || return
-    set_mesh!(a, a.model.mesh)
+    a.model.measure == a.settings.measure ? set_mesh!(a, a.model.mesh; model=a.model) : set_mesh!(a, a.model.mesh)
     a.modal = a.settings.type == :buckling
     a.linear = a.settings.type != :nonlinear
     a.phase = :running
@@ -155,17 +170,23 @@ function run!(a::App)
     q = a.queue
     cancel = a.cancel
     p = a.problem
-    mesh = a.model.mesh
+    mesh = a.model.mesh; model = a.model
     s = a.settings
     names = [o.name for o in p.outputs]
     function work()
         try
-            s.type == :buckling && (put!(q, P.buckling(p, mesh; settings=s)); return)
-            sol = P.solve(p, mesh; settings=s, onstep=sol -> begin
+            t = time(); waited = 0.0
+            if s.type == :buckling
+                b = P.buckling(p, mesh; settings=s); a.seconds = time() - t; put!(q, b); return
+            end
+            sol = P.solve(p, mesh; settings=s, model=model, onstep=sol -> begin
+                w = time()
                 put!(q, (sol.load_factor[end], sol.U[end], [sol.outputs[n][end] for n in names]))
                 yield()
+                waited += time() - w
                 !cancel[]
             end)
+            a.seconds = time() - t - waited
             put!(q, sol)
         catch e
             put!(q, e)
@@ -206,11 +227,19 @@ function finish!(a::App, sol)
                 sol.status == :not_converged ? "No convergence after step $n" :
                 replace(sol.message, "\"" => "") * ": $(plural(n, "step")), $(plural(sol.iterations,
                     "iteration"))"
+    a.message *= "; time of the analysis " * duration(a.seconds)
     a.stations = path_stations(a.load_factor, a.levels)
     k = findlast(s -> s.level > 0 && a.levels[s.level].load_factor == a.settings.max_load_factor, a.stations)
     a.at = k === nothing ? length(a.stations) : k
     a.linear && (a.factor = automatic_factor(a))
     a.limits = nothing; a.rebuild = true
+end
+
+"Seconds in words, with two significant digits below a minute"
+function duration(t)
+    n = round(Int, t); n >= 60 && return "$(n ÷ 60) min $(n % 60) s"
+    x = round(t; sigdigits=2)
+    return (x == round(x) ? string(round(Int, x)) : string(x)) * " s"
 end
 
 function path_stations(λ, levels)

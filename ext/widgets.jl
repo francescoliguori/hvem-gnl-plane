@@ -223,6 +223,26 @@ function short_number(x; digits=6)
     return occursin('.', s) && !occursin('e', s) ? String(rstrip(rstrip(s, '0'), '.')) : s
 end
 
+"The clipboard of the system, through the window"
+function clipboard(ui::Ui)
+    p = @ccall GLMakie.GLFW.libglfw.glfwGetClipboardString(glfw_window(ui)::Ptr{Cvoid})::Cstring
+    return p == C_NULL ? "" : unsafe_string(p)
+end
+clipboard(ui::Ui, text) = @ccall GLMakie.GLFW.libglfw.glfwSetClipboardString(glfw_window(ui)::Ptr{Cvoid},
+    text::Cstring)::Cvoid
+glfw_window(ui::Ui) = GLMakie.to_native(Makie.getscreen(ui.scene)).handle
+
+"Pan of the axis with the middle button, besides its own button"
+function middle_pan!(ax)
+    register_interaction!(ax, :middle_pan) do e::Makie.MouseEvent, ax
+        e.type === Makie.MouseEventTypes.middledrag || return Consume(false)
+        l = ax.targetlimits[]; v = ax.scene.viewport[]
+        ax.targetlimits[] = Rect2d(l.origin .- (e.px .- e.prev_px) ./ v.widths .* l.widths, l.widths)
+        return Consume(true)
+    end
+    return ax
+end
+
 function widget!(ui, r; click=nothing, drag=nothing, tip="", enabled=Observable(true), layer=0)
     w = Widget(r, layer, enabled isa Observable ? enabled : Observable(enabled), Observable(false), tip, click,
         drag)
@@ -460,8 +480,8 @@ function key_pressed(ui, k)
     elseif k.key == Keyboard.home; f.caret[] = 0; f.all[] = false
     elseif k.key == Keyboard._end; f.caret[] = n; f.all[] = false
     elseif mods.ctrl && k.key == Keyboard.a; f.all[] = true
-    elseif mods.ctrl && k.key == Keyboard.c; clipboard(f.text[])
-    elseif mods.ctrl && k.key == Keyboard.v; edit!(f, replace(clipboard(), r"\s+" => " "))
+    elseif mods.ctrl && k.key == Keyboard.c; try clipboard(ui, f.text[]) catch end
+    elseif mods.ctrl && k.key == Keyboard.v; edit!(f, replace((try clipboard(ui) catch; "" end), r"\s+" => " "))
     end
     return true
 end

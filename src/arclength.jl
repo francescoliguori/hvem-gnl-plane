@@ -33,7 +33,7 @@ function arclength(m::Model; lamx, b0, stepx, toll=1e-4, loopx=20, loopd=4, beta
     mu = dot(Ur[fr], Ur[fr]) / 1000
     eps = dot(dU[fr], dU[fr]) * toll^2
     lams = [0.0]; Us = [copy(U)]
-    step = 0; iter = 0; npf = 0; status = :completed
+    step = 0; iter = 0; npf = 0; status = :completed; F = nothing; pattern = nothing
     while abs(lam) <= lamx
         step >= stepx && (status = :max_steps; break)
         loop = 0; conv = false
@@ -43,7 +43,9 @@ function arclength(m::Model; lamx, b0, stepx, toll=1e-4, loopx=20, loopd=4, beta
             P, KP = load_vector(m, UdU)
             nnz(KP) > 0 && (Kt = Kt - (lam + dlam) * KP)
             R = (lam + dlam) * P - S
-            F = lu(Kt[fr, fr])
+            A = Kt[fr, fr]          # the ordering of the factorisation depends only on the pattern, which does not change
+            F = pattern == (A.colptr, A.rowval) ? lu!(F, A) : lu(A)
+            pattern = (A.colptr, A.rowval)
             X = F \ [P[fr] R[fr]]
             Ur .= 0; Up .= 0
             Ur[fr] = X[:, 1]

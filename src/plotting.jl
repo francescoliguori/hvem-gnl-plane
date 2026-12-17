@@ -69,10 +69,14 @@ function map_points(s::StressMap, m::Model, U, factor=1.0)
     return P
 end
 
-"Stress component number `comp` of STRESS_NAMES at the points of the map; `linear` for the stresses of the linear solution"
-function map_stress(s::StressMap, m::Model, U, comp::Int; linear::Bool=false)
-    v = Vector{Float64}(undef, s.np)
-    for (el, c, o) in zip(m.els, s.cells, s.offset)
+"""
+Stress component number `comp` of STRESS_NAMES at the points of the map; `linear` for the stresses of the linear solution.
+Only the points of `elements` are computed, the others are NaN.
+"""
+function map_stress(s::StressMap, m::Model, U, comp::Int; linear::Bool=false, elements=eachindex(m.els))
+    v = fill(NaN, s.np)
+    for e in elements
+        el, c, o = m.els[e], s.cells[e], s.offset[e]
         u = U[el.dofs]
         β = el.Hinv * (linear ? elem_strains(el, zero(u))[2] * u : elem_strains(el, u)[1])
         S = reshape(c.S * β, 3, :)

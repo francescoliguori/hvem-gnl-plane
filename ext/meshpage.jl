@@ -27,7 +27,7 @@ function read_problem!(a::App)
     P.default_output!(d)
     p = P.problem_from(d, a.dir); k = something(findfirst(m -> m.name == a.meshname, p.meshes), p.default_mesh)
     mesh = get!(() -> P.build_mesh(p, p.meshes[k]), a.meshes, p.meshes[k].name)
-    P.build_model(p, mesh)
+    model = try a.busy = true; P.build_model(p, mesh; measure=a.settings.measure) finally a.busy = false end
     a.problem = p
     a.meshnumber = k
     a.synced = true
@@ -37,7 +37,7 @@ function read_problem!(a::App)
     a.quantities = (min(a.quantities[1], n), min(max(a.quantities[2], 1), n))
     isempty(a.settings.stop_output) || any(o -> o.name == a.settings.stop_output, p.outputs) ||
         (a.settings = changed(a.settings; stop_output="", stop_value=Inf))
-    set_mesh!(a, mesh)
+    set_mesh!(a, mesh; model=model)
     return true
 end
 

@@ -49,9 +49,12 @@ Open the window, with the problem in `file` or the start page. It needs `using G
 function gui end
 
 export read_problem, problem_from, write_problem, build_mesh, build_model, solve, solve_at, limit_points,
-    write_path, buckling, linear_solve,
+    write_path, buckling, linear_solve, reactions,
        element_stress, complementary_energy, examples, example, Settings, Material, Mesh, Problem, Solution,
            BucklingSolution
+
+"The elements are computed and assembled by all the threads of Julia; the results do not depend on their number"
+__init__() = (NTHREADS[] = Threads.nthreads())
 
 @compile_workload begin
     for measure in (:green_lagrange, :biot)

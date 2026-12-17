@@ -1,5 +1,5 @@
 ; Installer of the Windows program, for Inno Setup 6:   iscc packaging\installer.iss
-#define Version "0.1.4"
+#define Version "0.1.5"
 
 [Setup]
 AppId={{6B0E5C1E-5B0C-4C39-9B6B-6D7C2B0B7A41}
@@ -38,11 +38,11 @@ Type: filesandordirs; Name: "{app}\share\julia"
 Source: "build\PlaneHVEM\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion overwritereadonly uninsremovereadonly
 
 [Icons]
-Name: "{autoprograms}\PlaneHVEM"; Filename: "{app}\bin\PlaneHVEM.exe"; Parameters: "--julia-args -t 4"; IconFilename: "{app}\PlaneHVEM.ico"; WorkingDir: "{userdocs}"
-Name: "{autodesktop}\PlaneHVEM"; Filename: "{app}\bin\PlaneHVEM.exe"; Parameters: "--julia-args -t 4"; IconFilename: "{app}\PlaneHVEM.ico"; WorkingDir: "{userdocs}"; Tasks: desktopicon
+Name: "{autoprograms}\PlaneHVEM"; Filename: "{app}\bin\PlaneHVEM.exe"; Parameters: "--julia-args -t 4,1"; IconFilename: "{app}\PlaneHVEM.ico"; WorkingDir: "{userdocs}"
+Name: "{autodesktop}\PlaneHVEM"; Filename: "{app}\bin\PlaneHVEM.exe"; Parameters: "--julia-args -t 4,1"; IconFilename: "{app}\PlaneHVEM.ico"; WorkingDir: "{userdocs}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\bin\PlaneHVEM.exe"; Parameters: "--julia-args -t 4"; Description: "Open PlaneHVEM"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\bin\PlaneHVEM.exe"; Parameters: "--julia-args -t 4,1"; Description: "Open PlaneHVEM"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\share\julia"

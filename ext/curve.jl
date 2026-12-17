@@ -68,6 +68,7 @@ function curve_card!(a::App, card)
                        xlabelfont=font(:medium), ylabelfont=font(:medium), yticklabelspace=34.0,
                            xticks=WilkinsonTicks(6; k_min=4), yticks=WilkinsonTicks(6; k_min=4)))
     for k in (:rectanglezoom, :limitreset); deregister_interaction!(ax, k); end
+    middle_pan!(ax)
 
     for (k, st) in zip(shown_kept(a), KEPT_STYLE)
         lines!(ax, Point2f.(series(k, names[qx+1]), series(k, names[qy+1])); color=c[st[1]], linestyle=st[2],

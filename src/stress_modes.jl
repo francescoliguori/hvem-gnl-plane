@@ -9,8 +9,11 @@ const NLIB = length(LIB_DEG)
 "Largest number of vertices of an element covered by the stress modes"
 const MAX_SIDES = 18
 
-function stress_library(r, t)
-    L = zeros(3, NLIB)
+stress_library(r, t) = stress_library!(zeros(3, NLIB), r, t)
+
+"The library at (r, t) written in L, whose entries are all overwritten"
+function stress_library!(L, r, t)
+    fill!(L, 0)
     L[1, 1] = 1; L[2, 2] = 1; L[3, 3] = 1
     L[1, 4] = t
     L[2, 5] = r

@@ -1,4 +1,4 @@
-# Opens the window:   julia -t 4 app/start.jl [problem.json]
+# Opens the window:   julia -t 4,1 app/start.jl [problem.json]
 # The first time it downloads and compiles the packages it needs, which takes some minutes.
 import Pkg
 Pkg.activate(@__DIR__; io=devnull)

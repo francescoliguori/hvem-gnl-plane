@@ -10,7 +10,7 @@ in Julia, and the numerical part does not depend on the graphical interface.
 
 ## Windows installer
 
-`PlaneHVEM-0.1.4-windows-setup.exe`, among the files of the release, installs the window without Julia, for the current user
+`PlaneHVEM-0.1.5-windows-setup.exe`, among the files of the release, installs the window without Julia, for the current user
 only. It needs a 64-bit processor from 2013 on and 1.4 GB of disk. Windows may warn that the publisher is unknown, because
 the program has no digital signature. At the start the installed program asks GitHub for the number of the latest release,
 and if there is a newer one it shows a notice with a link to its page. It sends nothing else. The folder `bin` of the program
@@ -27,11 +27,12 @@ License, version 3. The licences and the addresses of the sources are in its fol
 2. Open a terminal in the folder of the package and type
 
 ```
-julia -t 4 app/start.jl
+julia -t 4,1 app/start.jl
 ```
 
 The first time this downloads and compiles the packages of the window, about 1 GB, which takes some minutes. Afterwards the
-window opens in a few seconds. A file can be given on the same line: `julia -t 4 app/start.jl my_problem.json`.
+window opens in a few seconds. A file can be given on the same line: `julia -t 4,1 app/start.jl my_problem.json`. The option
+`-t 4,1` gives four threads to the analysis and one to the window, so that drawing does not slow the analysis down.
 
 ## The window
 
@@ -45,14 +46,17 @@ window opens in a few seconds. A file can be given on the same line: `julia -t 4
 
 | | |
 |---|---|
-| Stress map | S11, S22, S12 or von Mises, on the deformed body. The colours end at the 2nd and 98th percentiles of the stress of the step, of the whole path, or at the values that you type; the true extremes are written below |
+| Colour map | S11, S22, S12, von Mises, or the displacements U1, U2, \|U\|, on the deformed body. The colours end at the 2nd and 98th percentiles of the values of the step, of the whole path, or at the values that you type; the true extremes are written below. The colours can be continuous or in 12 bands |
 | Linear analysis | the displacements are multiplied by a factor, 1 if they are already visible |
 | Buckling | the first critical load factors along the linear path, with a small drawing of each mode: click one to see it. The displacements before buckling can be neglected (linearised problem) or included (quadratic problem, Green-Lagrange measures only). The first critical load factor then appears on the curve of a nonlinear analysis with the same mesh and strain |
+| Values at the nodes | P, or its button: click on up to six nodes to read their displacements and the value of the map, averaged on the elements around the node; click a node again to remove it. Ctrl+C copies the displacements and the stresses of these nodes at every step, and Export writes them in a CSV file |
+| Reactions | R, or its button: the sums of the reactions in x and y on each constraint at the step in view, and the sums of the loads |
+| Time of the analysis | in the status bar at the end of the analysis, without the time of the drawing |
 | Table under the curve | the value of the output at the load in view or at the largest one; if the path is ended by a displacement, the loads of all the curves at the displacement in view |
-| Export | pictures of the body and of the curve, the curve or the critical load factors in a CSV file, and the Julia commands that repeat the analysis |
+| Export | pictures of the body and of the curve, the curve or the critical load factors in a CSV file, the values at the chosen nodes, and the Julia commands that repeat the analysis |
 | Save | the problem with the present settings. To start a problem of your own, save an example and edit the copy |
-| Mouse | wheel to zoom, drag to move, double click to fit |
-| Keyboard | F5 run, Esc stop, arrows and Home, End for the steps, space to play, 1 to 4 for the stress, F1 for the complete list |
+| Mouse | wheel to zoom, drag with the left or the middle button to move, double click to fit |
+| Keyboard | F5 run, Esc stop, arrows and Home, End for the steps, space to play, 1 to 7 for the colours, B for the bands, P for the values at the nodes, R for the reactions, F1 for the complete list |
 
 ### A problem of your own
 
@@ -61,7 +65,7 @@ Press **New**, and go through the three pages.
 1. **Draw.** *Segment* draws the outline, one side after the other, until it closes; *Arc* takes the two ends and a third point;
    *Hole* the centre and a point of the circle; *Point* divides a side. The clicks go to the grid, and the coordinates can also be
    typed under the drawing. With *Select*, click a side, a point or a hole: on the left you change its coordinates, fix it, load it, and
-   choose the displacements to follow in the curve. A compressed body needs a small *imperfection* to start bending: it is a force added
+   choose the displacements drawn in the curve. A compressed body needs a small *imperfection* to start bending: it is a force added
    to the load, which the buckling analysis leaves out. A point is moved by dragging it. Closed loops inside the outline become holes.
 
    *Dimension* sets a length. Click a side, two points, or the edge of a hole, then place the number and type the value. On an inclined
@@ -106,6 +110,7 @@ write_path("cook.csv", sol)
 | `solve_at(sol, 0.5)` | solution at the load factor 0.5, by Newton iterations at fixed load from the last point of the path below it |
 | `limit_points(sol)` | positions of the maxima and minima of the load factor |
 | `buckling(p; mesh, measure, modes, quadratic)` | the first `modes` critical load factors, in `load_factor`, and their modes, the columns of `modes`, along the linear path and without the imperfections; `quadratic=true` includes the displacements before buckling |
+| `reactions(sol, k)` | sums of the reactions in x and y on each constraint at the point `k` of the path, the last if omitted, and the sums of the loads |
 | `element_stress(sol.model.els[3], U, [x, y])` | stress tensor of element 3 at a point of the initial configuration |
 
 With the two Green-Lagrange measures the stresses are second Piola-Kirchhoff stresses. With the Biot measure they are the
@@ -310,7 +315,7 @@ critical load factors, `{"name": ..., "critical_load_factor": ...}`.
 | `ext/PlaneHVEMGmshExt.jl` | free meshes |
 | `app/` | environment and start of the window |
 | `packaging/` | scripts of the Windows program: `julia packaging/build.jl`, then Inno Setup on `installer.iss`. After a change to PlaneHVEM alone, `build.jl --update` compiles only that; `other_computer.py` checks the result; `replacements` has empty packages in place of libraries that the program does not use, and a version of Gmsh.jl that does not depend on the folder of the compilation |
-| `test/runtests.jl`, `test/scripts.jl`, `test/window.jl` | tests of the numerical part; test of the window, `julia -t 4 --project=app test/window.jl` |
+| `test/runtests.jl`, `test/scripts.jl`, `test/window.jl` | tests of the numerical part; test of the window, `julia -t 4,1 --project=app test/window.jl` |
 
 ## Authors, citation and licence
 

@@ -113,26 +113,41 @@ end
 
 "Boundary operators t, g and flexibility H of the first L columns of the library, with exact edge integration"
 function library_operators(V, frame, mat::Material, L::Int)
-    n = size(V, 2); th = mat.th; IL = Matrix(1.0I, L, L)
+    n = size(V, 2); th = mat.th
     t = zeros(L, 2, n); g = zeros(2, n)
+    Lib = zeros(3, NLIB); C = zeros(3, L); QC = zeros(3, L); H = zeros(L, L)
     ξq, wq = gauss01(4)
     for i in 1:n
-        j = mod1(i + 1, n); a = V[:, i]; d = V[:, j] - a; ℓ = norm(d); nr = [d[2], -d[1]] / ℓ
-        g[:, i] += ℓ / 2 * nr; g[:, j] += ℓ / 2 * nr
+        j = mod1(i + 1, n); d1, d2 = V[1, j] - V[1, i], V[2, j] - V[2, i]; ℓ = hypot(d1, d2); n1, n2 = d2 / ℓ, -d1 / ℓ
+        g[1, i] += ℓ / 2 * n1; g[2, i] += ℓ / 2 * n2; g[1, j] += ℓ / 2 * n1; g[2, j] += ℓ / 2 * n2
         for (s, w) in zip(ξq, wq)
-            S = mode_tensors(a + s * d, frame, IL)
-            for k in 1:L
-                tr_ = S[k] * nr * (w * ℓ * th)
-                t[k, :, i] += (1 - s) * tr_; t[k, :, j] += s * tr_
+            global_components!(C, Lib, V[1, i] + s * d1, V[2, i] + s * d2, frame)
+            for k in 1:L                                       # traction S_k n, shared by the two ends of the edge
+                c = w * ℓ * th; t1 = (C[1, k] * n1 + C[3, k] * n2) * c; t2 = (C[3, k] * n1 + C[2, k] * n2) * c
+                t[k, 1, i] += (1 - s) * t1; t[k, 2, i] += (1 - s) * t2; t[k, 1, j] += s * t1; t[k, 2, j] += s * t2
             end
         end
     end
-    Q = compliance_matrix(mat)
-    H = poly_integrate(V; ng=LIB_DEG[L] + 1) do p
-        Vp = mode_components(p, frame, IL)
-        Vp' * (Q * Vp)
-    end .* th
+    Q = compliance_matrix(mat); X, w = poly_points(V, LIB_DEG[L] + 1)
+    for q in eachindex(w)
+        global_components!(C, Lib, X[1, q], X[2, q], frame); mul!(QC, Q, C); mul!(H, transpose(C), QC, w[q] * th, 1.0)
+    end
     return t, g, (H + H') / 2
+end
+
+"Components (S11, S22, S12) in the global frame of the first columns of the library at (x, y), written in the columns of C"
+function global_components!(C, Lib, x, y, frame)
+    Xg, F = frame; d1, d2 = x - Xg[1], y - Xg[2]
+    D = F[1, 1] * F[2, 2] - F[1, 2] * F[2, 1]
+    stress_library!(Lib, (F[2, 2] * d1 - F[1, 2] * d2) / D, (F[1, 1] * d2 - F[2, 1] * d1) / D)
+    a, b, c, e = F[1, 1], F[1, 2], F[2, 1], F[2, 2]
+    @inbounds for k in axes(C, 2)
+        m11 = Lib[1, k]; m22 = Lib[2, k]; m12 = Lib[3, k]
+        C[1, k] = a * (a * m11 + b * m12) + b * (a * m12 + b * m22)
+        C[2, k] = c * (c * m11 + e * m12) + e * (c * m12 + e * m22)
+        C[3, k] = a * (c * m11 + e * m12) + b * (c * m12 + e * m22)
+    end
+    return C
 end
 
 """
@@ -165,13 +180,24 @@ function affine_product(V, g, A, frame, T, th)
     deg = LIB_DEG[findlast(vec(any(T .!= 0, dims=1)))]
     ng = max(cld(n - 1, 2) + 3, cld(deg + 4, 2))               # exact for the degree deg + 2 of the integrand
     Xc, s, L = affine_gradients(V, g, A, ng)
-    Lm = reduce(hcat, L); G0 = zeros(2, n)
-    Mh = poly_integrate(V; ng=ng) do p
-        z = (p - Xc) / s; S = mode_tensors(p, frame, T)
-        G = G0 .+ reshape(Lm' * z, 2, n)
-        out = zeros(n, n, nb)
-        for k in 1:nb; out[:, :, k] = G' * S[k] * G; end
-        out
+    Xg, F = frame; Fi = inv(F); f11, f12, f21, f22 = F[1, 1], F[1, 2], F[2, 1], F[2, 2]
+    X, w = poly_points(V, ng)
+    Lib = zeros(3, NLIB); C = zeros(3, nb); G = zeros(2, n); Mh = zeros(n, n, nb)
+    for q in eachindex(w)
+        z1, z2 = (X[1, q] - Xc[1]) / s, (X[2, q] - Xc[2]) / s
+        for a in 1:n, i in 1:2; G[i, a] = L[a][1, i] * z1 + L[a][2, i] * z2; end
+        d1, d2 = X[1, q] - Xg[1], X[2, q] - Xg[2]
+        stress_library!(Lib, Fi[1, 1] * d1 + Fi[1, 2] * d2, Fi[2, 1] * d1 + Fi[2, 2] * d2)
+        mul!(C, Lib, transpose(T))
+        for k in 1:nb                                          # S_k = F [C1 C3; C3 C2] Fᵀ, then w Gᵀ S_k G
+            m11, m22, m12 = C[1, k], C[2, k], C[3, k]
+            b11 = f11 * m11 + f12 * m12; b12 = f11 * m12 + f12 * m22; b21 = f21 * m11 + f22 * m12; b22 = f21 * m12 + f22 * m22
+            s11 = b11 * f11 + b12 * f12; s12 = b11 * f21 + b12 * f22; s21 = b21 * f11 + b22 * f12; s22 = b21 * f21 + b22 * f22
+            @inbounds for b in 1:n
+                g1 = w[q] * (s11 * G[1, b] + s12 * G[2, b]); g2 = w[q] * (s21 * G[1, b] + s22 * G[2, b])
+                for a in 1:n; Mh[a, b, k] += G[1, a] * g1 + G[2, a] * g2; end
+            end
+        end
     end
     return [th * (Mh[:, :, k] + Mh[:, :, k]') / 2 for k in 1:nb]
 end

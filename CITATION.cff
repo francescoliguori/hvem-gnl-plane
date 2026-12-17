@@ -10,7 +10,7 @@ authors:
     given-names: Antonio
     affiliation: "DIMES, University of Calabria, Rende (CS), Italy"
 license: MIT
-version: "0.1.4"
+version: "0.1.5"
 repository-code: "https://github.com/francescoliguori/hvem-gnl-plane"
 keywords:
   - hybrid virtual element method

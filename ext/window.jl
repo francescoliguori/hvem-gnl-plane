@@ -433,8 +433,10 @@ function plain_click!(a::App, b)
     inside(ax) = (v = ax.scene.viewport[]; all(v.origin .<= p .<= v.origin .+ v.widths))
     if b.action == Mouse.press
         a.view.press[] = p; t = time(); double = t - a.clock[:click] < 0.35; a.clock[:click] = t
-        double && inside(a.view.body.ax) && (fit_body!(a); return true)
+        double && !a.probing && inside(a.view.body.ax) && (fit_body!(a); return true)
         double && !modal(a) && inside(a.view.curve.ax) && (fit_curve!(a); return true)
+    elseif a.probing && norm(p - a.view.press[]) < 4 && inside(a.view.body.ax)
+        probe_at!(a, p)
     elseif !modal(a) && norm(p - a.view.press[]) < 4 && inside(a.view.curve.ax) && solved(a) && !a.linear
         k = nearest_station(a, p); k === nothing || go!(a, k)
     end
@@ -448,6 +450,8 @@ function shortcut!(a::App, key, mods)
             key == K.s && a.page != :start ? save_dialog!(a) :
             key == K.z && a.page in (:draw, :mesh) ? (mods.shift ? redo!(a) : undo!(a)) : key == K.y &&
                 a.page in (:draw, :mesh) ? redo!(a) :
+            key == K.c && a.page == :analysis && !isempty(a.probes) ?
+                copy!(a, node_table(a, "\t"), "Values at the nodes") :
             key == K.e && a.page == :analysis && solved(a) && !running(a) ?
                 export_menu!(a, Rect2f(a.ui.size[][1] - 248, a.ui.size[][2] - 40, 122, 32)) : return false
         return true
@@ -478,10 +482,14 @@ function shortcut!(a::App, key, mods)
     elseif key == K.right; go!(a, a.at + 1)
     elseif key == K.home; go!(a, 1)
     elseif key == K._end; go!(a, length(a.stations))
-    elseif key in (K._1, K._2, K._3, K._4); b.comp[] = findfirst(==(key), (K._1, K._2, K._3, K._4))
+    elseif key in (K._1, K._2, K._3, K._4, K._5, K._6, K._7) && !modal(a)
+        b.comp[] = findfirst(==(key), (K._1, K._2, K._3, K._4, K._5, K._6, K._7))
     elseif key == K.m; a.meshlines = !b.lines_on[]; b.lines_on[] = a.meshlines
     elseif key == K.u; a.ghost = !a.ghost; b.ghost_on[] = a.ghost
     elseif key == K.f; fit_body!(a)
+    elseif key == K.p; probe!(a, !a.probing)
+    elseif key == K.r; reactions!(a)
+    elseif key == K.b; bands!(a)
     elseif key == K.k; keep_curve!(a)
     elseif key == K.l; switch_layout!(a)
     else; return false
@@ -495,7 +503,7 @@ end
 switch_layout!(a::App) = (a.stacked = !a.stacked; a.limits = nothing; a.rebuild = true)
 
 function turn!(a::App)
-    get(a.clock, :build, 0.0) == 0 || return false
+    get(a.clock, :build, 0.0) == 0 && !a.busy || return false
     # not while a field is being written
     a.ui.focus !== nothing && a.rebuild && a.view !== nothing && return false
     (a.rebuild || a.view === nothing || a.view.class != size_class(a.ui.size[])) &&
@@ -510,7 +518,8 @@ function turn!(a::App)
         new && (a.clock[:map] = min(a.clock[:map], time()))
         if new || length(a.stations) != a.view.step.n[]
             t = time()
-            if t - a.clock[:map] > 0.05
+            # a large mesh is drawn less often, so that the window does not take time from the analysis
+            if t - a.clock[:map] > max(0.05, 3get(a.clock, :draw, 0.0))
                 a.clock[:map] = t
                 a.modal && return false
                 show_station!(a)
@@ -521,6 +530,7 @@ function turn!(a::App)
                 a.view.progress[] = ["$(length(a.U) - 1) of at most $(s.max_steps)",
                     "$(show_number(a.load_factor[end])) of $(short_number(s.max_load_factor))",
                                      s.stop_output == "" ? "" : "$(show_number(a.outputs[s.stop_output][end])) of $(short_number(s.stop_value))"]
+                a.clock[:draw] = time() - t
             end
         end
     elseif a.playing && time() - a.clock[:play] > 6 / length(a.stations)
@@ -533,7 +543,7 @@ function turn!(a::App)
     return false
 end
 
-function P.gui(file=nothing; dark=false, size=(1440, 900), visible=true, wait=!isinteractive())
+function P.gui(file=nothing; dark=false, size=(1440, 900), visible=true, wait=!isinteractive(), shown=() -> nothing)
     visible && println("Opening the window ...")
     fig = Figure(size=size); ui = Ui(fig; dark=dark); a = App(ui, dark)
     ui.keys = (k, m) -> shortcut!(a, k, m)
@@ -547,11 +557,15 @@ function P.gui(file=nothing; dark=false, size=(1440, 900), visible=true, wait=!i
     file === nothing || open_problem!(a, file)
     build!(a); a.page == :analysis && show_station!(a)
     on(_ -> (guard(() -> turn!(a), ui); nothing), events(fig).tick)
-    a.glscreen = GLMakie.Screen(; title="PlaneHVEM", visible=visible, focus_on_show=visible, framerate=60.0)
+    a.glscreen = GLMakie.Screen(; title="PlaneHVEM", visible=false, focus_on_show=visible, framerate=60.0)
     display(a.glscreen, fig)
-    GLMakie.GLFW.SetWindowIcon(GLMakie.to_native(a.glscreen), Makie.load_icon.(readdir(P.resource("assets", "icons"); join=true)))
-    visible && GLMakie.GLFW.SetWindowSizeLimits(GLMakie.to_native(a.glscreen), 1180, 720,
-        GLMakie.GLFW.DONT_CARE, GLMakie.GLFW.DONT_CARE)
+    window = GLMakie.to_native(a.glscreen)
+    GLMakie.GLFW.SetWindowIcon(window, Makie.load_icon.(readdir(P.resource("assets", "icons"); join=true)))
+    if visible                                                # shown only once drawn: an empty window is black
+        GLMakie.GLFW.SetWindowSizeLimits(window, 1180, 720, GLMakie.GLFW.DONT_CARE, GLMakie.GLFW.DONT_CARE)
+        Makie.colorbuffer(a.glscreen); a.glscreen.config.visible = true; GLMakie.set_screen_visibility!(a.glscreen, true)
+        shown()
+    end
     check = visible && P.installed() ? check_version!(a) : nothing
     if wait
         Base.wait(a.glscreen)

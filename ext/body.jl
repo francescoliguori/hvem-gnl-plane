@@ -22,15 +22,28 @@ function stress_colours(signed::Bool, lo, hi)
     return RGBAf[g[0.5 + 0.5t] for t in range(lo / M, hi / M, length=256)], (lo, hi)
 end
 
-station_stress(a::App, s::Station) = P.map_stress(a.smap, a.model, station_U(a, s), a.component;
-    linear=a.linear)
+const QUANTITIES = [P.STRESS_NAMES; "U1"; "U2"; "|U|"]
+quantity_name(a::App) = modal(a) ? MODE_LABEL : QUANTITIES[a.component]
+"von Mises and |U| have no sign"
+unsigned(a::App) = a.component in (4, 7)
+
+"Values of the coloured quantity at the points of the map"
+function station_values(a::App, s::Station)
+    U = station_U(a, s)
+    a.component <= 4 && return P.map_stress(a.smap, a.model, U, a.component; linear=a.linear)
+    d = P.map_points(a.smap, a.model, U) - a.view.body.base; k = a.component - 4
+    return k <= 2 ? d[k, :] : [hypot(d[1, i], d[2, i]) for i in axes(d, 2)]
+end
+
+"The same colours in 12 bands of equal width"
+banded(cm, n=12) = (N = length(cm); [cm[round(Int, (floor(n * (k - 0.5) / N) + 0.5) * N / n + 0.5)] for k in 1:N])
 
 function stress_range(a::App, v)
     a.range == 3 && return a.typed
     a.range == 1 && return P.colour_range(v)
     key = (a.component, length(a.stations))
     get(a.view.ranges, key, nothing) === nothing || return a.view.ranges[key]
-    rs = [P.colour_range(station_stress(a, a.stations[k])) for k in unique(round.(Int,
+    rs = [P.colour_range(station_values(a, a.stations[k])) for k in unique(round.(Int,
         range(1, length(a.stations), length=min(60, length(a.stations)))))]
     return a.view.ranges[key] = (minimum(first, rs), maximum(last, rs))
 end
@@ -147,12 +160,12 @@ function body_card!(a::App, card)
         q.origin[2] + 30.5)], foot))
     at(x, w; right=false) = part(ui, head, (X, Y, W, H) -> (right ? X + W - x - w : X + x, Y + 8, w, 32))
     comp = Observable(a.component)
-    kind = a.model.measure == :biot ? "conjugate to the Biot strain" : "second Piola-Kirchhoff stress"
+    kind = a.model.measure == :biot ? "stresses conjugate to the Biot strain" : "second Piola-Kirchhoff stresses"
     modal(a) ? text_in!(ui, at(16, 220), "Displacement of the mode"; weight=:bold, colour=:text) :
-        segments!(ui, at(8, narrow ? 226 : 250), P.STRESS_NAMES, comp; weights=[1, 1, 1, 1.7],
-        tips=[n * ": " * kind for n in P.STRESS_NAMES])
+        dropdown!(ui, at(8, narrow ? 112 : 136), Observable(Any[QUANTITIES...]), comp;
+            tip="Colours: $kind (keys 1 to 4) or displacements (5 to 7)")
     ranges = ["this step", "whole path", "typed values"]; rng = Observable(a.range)
-    modal(a) || dropdown!(ui, narrow ? at(242, 118) : at(266, 156), Observable(Any[ranges...]), rng;
+    modal(a) || dropdown!(ui, narrow ? at(128, 118) : at(152, 156), Observable(Any[ranges...]), rng;
         prefix=narrow ? "" : "Range: ", tip="Values at the two ends of the colours")
     lines_on = Observable(true); ghost_on = Observable(a.ghost)
     button!(() -> (a.meshlines = !lines_on[]; lines_on[] = a.meshlines), ui, at(80, 32; right=true);
@@ -161,14 +174,24 @@ function body_card!(a::App, card)
         active=ghost_on, tip="Undeformed outline (U)")
     button!(() -> fit_body!(a), ui, at(8, 32; right=true); icon=:fit,
         tip="Fit to the window (F, or double click)")
+    bands_on = Observable(a.bands)
+    button!(() -> bands!(a), ui, at(116, 32; right=true); icon=:bands, active=bands_on, tip="Colours in bands (B)")
+    reactions_on = Observable(a.reacting)
+    modal(a) || button!(() -> reactions!(a), ui, at(152, 32; right=true); icon=:reactions, active=reactions_on,
+        tip="Reactions at the constraints (R), after an analysis")
+    probe_on = Observable(a.probing)
+    button!(() -> probe!(a, !a.probing), ui, at(188, 32; right=true); icon=:probe, active=probe_on,
+        tip="Values at the nodes (P): click on a node to add it, again to remove it; Ctrl+C copies them")
 
     frame = part(ui, card, (x, y, w, h) -> (x + 4, y + 34, w - 8 - 96, h - CARDBAR - 38))
     ax = own!(ui, Axis(ui.fig; bbox=frame, backgroundcolor=c[:canvas], autolimitaspect=1, xzoomlock=false,
         panbutton=Mouse.left))
     hidedecorations!(ax); hidespines!(ax)
     for k in (:rectanglezoom, :limitreset); deregister_interaction!(ax, k); end
+    middle_pan!(ax)
     m = a.model.mesh; loops = P.boundary_loops(m); edges = edge_list(m); places = symbol_places(a.problem, m)
-    nodes = Observable(copy(m.X)); pts = Observable(to_points(P.map_points(a.smap, a.model, zeros(a.model.nd))))
+    base = P.map_points(a.smap, a.model, zeros(a.model.nd))
+    nodes = Observable(copy(m.X)); pts = Observable(to_points(base))
     vals = Observable(zeros(Float32, a.smap.np))
     cmap = Observable(fill(c[:body], 256))
     crange = Observable((0.0, 1.0))
@@ -183,6 +206,21 @@ function body_card!(a::App, card)
         inspectable=false)
     moved = Observable(false); own!(ui, onany((g, v) -> (gh.visible = g && v), ghost_on, moved; update=true)...)
 
+    probed = Observable(Point2f[])
+    translate!(scatter!(ax, probed; color=c[:accent], strokecolor=c[:canvas], strokewidth=1.5, markersize=10,
+        inspectable=false), 0, 0, 10)
+    translate!(text!(ax, lift(p -> [(string(k), q) for (k, q) in enumerate(p)], probed); color=c[:accent],
+        fontsize=13, font=font(:bold), offset=(6, 4), align=(:left, :bottom), inspectable=false), 0, 0, 10)
+    probe_count = Observable(0); reaction_count = Observable(0)
+    top = a.phase in (:failed, :error) ? 48 : 8                          # below the banner of the analysis page
+    probe_cells = table!(ui, lift(q -> Point2f(q.origin[1] + 8, q.origin[2] + q.widths[2] - top), frame),
+        probe_count, [(20, :left), (56, :right), (90, :right), (90, :right), (96, :right)], PROBES)
+    # below the values at the nodes, or beside them if there is no room
+    reaction_cells = table!(ui, lift(frame, probe_count, reaction_count) do q, n, k
+        below = n > 0 ? 26 * (n + 1) + 14 : 0; x, y = q.origin; w, h = q.widths
+        below + 26 * (k + 1) + 6 <= h - top ? Point2f(x + 8, y + h - top - below) : Point2f(x + 388, y + h - top)
+    end, reaction_count, [(140, :left), (96, :right), (96, :right)], REACTIONS + 1)
+
     vp = ax.scene.viewport; lim = ax.finallimits
     marks = lift((l, v, x) -> clip_strokes(mesh_symbols(places, to_pixels(l, v), m.X, x), v), lim, vp, nodes)
     line!(ui, marks; colour=:outline, width=1.5, z=20, joinstyle=:round, linecap=:round)
@@ -196,13 +234,13 @@ function body_card!(a::App, card)
 
     bar = part(ui, card, (x, y, w, h) -> (H = min(310, h - CARDBAR - 38 - 70);
         (x + w - 84, y + 34 + (h - CARDBAR - 34 - H) / 2 - 8, 14, H)))
-    cb = own!(ui, Colorbar(ui.fig; bbox=bar, colormap=cmap, limits=crange, lowclip=lift((m, k) -> k == 4 ||
+    cb = own!(ui, Colorbar(ui.fig; bbox=bar, colormap=cmap, limits=crange, lowclip=lift((m, k) -> k in (4, 7) ||
         modal(a) ? RGBAf(0, 0, 0, 0) : first(m), cmap, comp), highclip=lift(last, cmap),
         ticklabelfont=font(:regular),
                            ticklabelsize=12, ticklabelcolor=c[:muted], tickcolor=c[:strong], spinewidth=0,
                                ticksize=5, vertical=true, flipaxis=true, size=14))
     title = part(ui, bar, (x, y, w, h) -> (x - 6, y + h + 20, 96, 18))
-    ttl = text_in!(ui, title, lift(k -> modal(a) ? MODE_LABEL : P.STRESS_NAMES[k], comp); weight=:bold,
+    ttl = text_in!(ui, title, lift(k -> modal(a) ? MODE_LABEL : QUANTITIES[k], comp); weight=:bold,
         colour=:text)
     shows(v) = (cb.blockscene.visible[] = v; ttl.visible = v)
     if a.range == 3 && !modal(a)
@@ -221,14 +259,104 @@ function body_card!(a::App, card)
     text_in!(ui, foot, under; size=12, pad=12)
     text_in!(ui, foot, extremes; size=12, colour=:muted, align=:right, pad=12)
 
-    own!(ui, on(k -> (a.component = k; a.component == 4 && a.range == 3 && (a.range = 1; a.rebuild = true);
+    own!(ui, on(k -> (a.component = k; unsigned(a) && a.range == 3 && (a.range = 1; a.rebuild = true);
         update_body!(a)), comp))
     own!(ui, on(rng) do k
         k == 3 && (a.typed = Float64.(crange[])); old = a.range; a.range = k
         (k == 3) == (old == 3) ? update_body!(a) : (a.rebuild = true)
     end)
     return (; ax, nodes, pts, vals, cmap, crange, under, extremes, lines_on, ghost_on, comp, moved, shows,
-        edges, outline, values=Ref(Float64[]))
+        edges, outline, values=Ref(Float64[]), probe_on, probed, probe_count, probe_cells, corners=Ref{Any}(nothing),
+        base, bands_on, reactions_on, reaction_count, reaction_cells)
+end
+
+const PROBES = 6
+const REACTIONS = 8
+
+"A table in a box below the point `corner`: `columns` are (width, alignment); the box holds the heading and `count` rows"
+function table!(ui, corner, count, columns, rows)
+    r = lift((p, n) -> (h = 26 * (n + 1) + 6; Rect2f(p[1], p[2] - h, 20 + sum(first, columns), h)), corner, count)
+    b = box!(ui, r; fill=:surface, stroke=:hairline, radius=6, z=25)
+    own!(ui, on(n -> (b.visible = n > 0), count; update=true))
+    return map(0:rows) do i
+        map(enumerate(columns)) do (j, (w, align))
+            x = 10 + sum(first, columns[1:j-1]; init=0); t = Observable("")
+            text_in!(ui, lift(q -> Rect2f(q.origin[1] + x, q.origin[2] + q.widths[2] - 3 - 26 * (i + 1), w, 26), r), t;
+                size=12, weight=i == 0 ? :medium : :regular, colour=i == 0 ? :muted : :text, align=align, z=26)
+            t
+        end
+    end
+end
+
+fill_row!(row, texts) = for (t, s) in zip(row, texts); t[] == s || (t[] = s); end
+
+function bands!(a::App)
+    a.bands = !a.bands; a.view.body.bands_on[] = a.bands; update_body!(a)
+end
+
+function reactions!(a::App)
+    modal(a) && return
+    a.reacting = !a.reacting; a.view.body.reactions_on[] = a.reacting; update_reactions!(a)
+end
+
+"Sums of the reactions on each constraint and of the loads, at the step in view; none while the analysis runs"
+function update_reactions!(a::App)
+    v = a.view.body
+    if !a.reacting || a.modal || !solved(a) || running(a)
+        foreach(row -> fill_row!(row, ("", "", "")), v.reaction_cells); v.reaction_count[] = 0; return
+    end
+    s = a.stations[a.at]
+    r = P.reactions(a.problem, a.model, station_U(a, s), station_load(a, s); linear=a.linear)
+    big = maximum(x -> isnan(x) ? 0.0 : abs(x), Iterators.flatten((x, y) for (_, x, y) in r); init=0.0)
+    number(x) = isnan(x) ? "" : show_number(abs(x) < 1e-9big ? 0.0 : x)
+    r = length(r) > REACTIONS + 1 ? [r[1:REACTIONS]; r[end:end]] : r
+    fill_row!(v.reaction_cells[1], ("Reactions", "RF1", "RF2"))
+    for (k, row) in enumerate(v.reaction_cells[2:end])
+        fill_row!(row, k <= length(r) ? (k == length(r) ? "Sum of the loads" : r[k][1], number(r[k][2]),
+            number(r[k][3])) : ("", "", ""))
+    end
+    v.reaction_count[] = length(r)
+end
+
+"Points of the stress map at each node, one for each element around it"
+function node_points(a::App)
+    pts = [Int[] for _ in axes(a.model.mesh.X, 2)]
+    for (el, c, o) in zip(a.model.els, a.smap.cells, a.smap.offset), (k, i) in enumerate(el.nodes)
+        j = findfirst(q -> c.W[k, q] == 1, axes(c.W, 2)); j === nothing || push!(pts[i], o + j)
+    end
+    return pts
+end
+
+function probe!(a::App, on::Bool)
+    a.probing = on; a.view.body.probe_on[] = on
+    on || (empty!(a.probes); update_probes!(a))
+end
+
+"Adds the node nearest to the pixel p, or removes it if it is there already; false if no node is near"
+function probe_at!(a::App, p)
+    v = a.view.body; vp = v.ax.scene.viewport[]; l = v.ax.finallimits[]; x = v.nodes[]
+    q = l.origin .+ (p .- vp.origin) ./ vp.widths .* l.widths
+    d, i = findmin(k -> hypot(x[1, k] - q[1], x[2, k] - q[2]), axes(x, 2))
+    d * vp.widths[1] / l.widths[1] > 16 && return false
+    k = findfirst(==(i), a.probes)
+    k === nothing ? (push!(a.probes, i); length(a.probes) > PROBES && popfirst!(a.probes)) : deleteat!(a.probes, k)
+    update_probes!(a)
+    return true
+end
+
+"The displacements of the probed nodes, and the mean of the coloured quantity on the elements around each of them"
+function update_probes!(a::App)
+    v = a.view.body; n = length(a.probes); x = v.nodes[]; U = station_U(a, a.stations[a.at]); vals = v.values[]
+    v.probed[] = [Point2f(x[1, i], x[2, i]) for i in a.probes]
+    n > 0 && !isempty(vals) && v.corners[] === nothing && (v.corners[] = node_points(a))
+    head = ("", "Node", "U1", "U2", quantity_name(a))
+    for (r, row) in enumerate(v.probe_cells)
+        i = r == 1 || r - 1 > n ? 0 : a.probes[r-1]
+        fill_row!(row, r == 1 && n > 0 ? head : i == 0 ? ("", "", "", "", "") : (string(r - 1), string(i),
+            show_number(U[2i-1]), show_number(U[2i]), isempty(vals) ? "" :
+            show_number(sum(vals[v.corners[][i]]) / length(v.corners[][i]))))
+    end
+    v.probe_count[] = n
 end
 
 to_points(A) = [Point2f(A[1, i], A[2, i]) for i in axes(A, 2)]
@@ -246,14 +374,16 @@ function update_body!(a::App)
         v.crange[] = (0.0, 1.0)
         v.extremes[] = "relative to the largest displacement"
     elseif solved(a)
-        x = station_stress(a, s); v.values[] = x
-        cm, r = stress_colours(a.component != 4, stress_range(a, x)...)
+        x = station_values(a, s); v.values[] = x
+        cm, r = stress_colours(!unsigned(a), stress_range(a, x)...)
         r[1] < r[2] || (r = (r[1], r[1] + max(abs(r[1]), 1e-12)))
-        a.range == 3 && (r = a.typed; cm = a.component == 4 ? cm : stress_colours(true, r...)[1])
+        a.range == 3 && (r = a.typed; cm = unsigned(a) ? cm : stress_colours(true, r...)[1])
         v.vals[] = Float32.(x); v.cmap[] = cm; v.crange[] = r
         v.extremes[] = "min $(show_number(minimum(x)))   max $(show_number(maximum(x)))"
     end
+    a.bands && (v.cmap[] = banded(v.cmap[]))
     v.shows(solved(a))
+    update_probes!(a); update_reactions!(a)
     haskey(a.view, :pointer) && (a.view.pointer[] = Point2f(NaN))
 end
 
@@ -292,7 +422,7 @@ function read_pointer!(a::App, p)
             s = ((B[1] - A[1]) * (q[2] - A[2]) - (B[2] - A[2]) * (q[1] - A[1])) / d
             (r < 0 || s < 0 || r + s > 1) && continue
             x = v.values[]
-            t *= "   $(a.modal ? MODE_LABEL : P.STRESS_NAMES[a.component]) $(show_number((1 - r - s) *
+            t *= "   $(quantity_name(a)) $(show_number((1 - r - s) *
                 x[T[1, k]] + r * x[T[2, k]] + s * x[T[3, k]]))"
             break
         end

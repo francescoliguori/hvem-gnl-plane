@@ -7,6 +7,8 @@
             a.settings = changed(a.settings; max_steps=8); run!(a)
             t = time(); while running(a) && time() - t < 60; turn!(a); sleep(0.01); end
             turn!(a); go!(a, 2); a.component = 4; update_body!(a); keep_curve!(a); turn!(a)
+            a.component = 7; a.bands = true; a.reacting = true; a.probes = [1]; update_body!(a); node_table(a, ",")
+            a.bands = false; a.reacting = false; a.probes = Int[]
             switch_theme!(a)
             turn!(a)
             show_help!(a)
